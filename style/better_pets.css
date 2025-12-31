@@ -340,8 +340,11 @@ nav {
 }
 
 .pet-description {
+    display: block;
     text-align: center;
-    margin: 10px 0;
+    max-width: 650px;
+    word-break: break-word;
+    margin: 10px auto;
     color: #cccccc;
 }
 

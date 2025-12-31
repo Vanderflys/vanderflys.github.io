@@ -1,0 +1,3653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Paint Pro</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--panel2:#2d2d30;--border:#3c3c3c;--accent:#0078d4;--accent-green:#2fa56a;--text:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui;background:linear-gradient(120deg,#0a0c14,#1e1e2c);color:var(--text);display:flex;flex-direction:column;height:100vh;font-size:13px;}
+button,select,input{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:6px 10px;cursor:pointer;font-size:13px;}
+button:hover{background:#3a3a3a}
+button.active{background:var(--accent-green); color:#0b1c10;}
+#ribbon{background:linear-gradient(#2b2b2f,#202024);border-bottom:1px solid var(--border)}
+#menuBar{display:flex;gap:15px;padding:6px 12px;font-size:13px;align-items:center;justify-content:flex-start}
+.menu-icons{display:flex;gap:6px;align-items:center;margin-left:5px}
+.icon-btn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:0;font-size:16px;cursor:pointer}
+.icon-btn:hover{background:#3a3a3a}
+.menu{cursor:pointer;position:relative}
+.menu:hover{color:#aad7ff}
+.dropdown{display:none;position:absolute;background:var(--panel);border:1px solid var(--border);top:22px;left:0;z-index:10}
+.menu.open .dropdown{display:block}
+.dropdown div{padding:6px 12px}
+.dropdown div:hover{background:var(--accent)}
+.dropdown .disabled{opacity:0.5; pointer-events:none}
+.dropdown.layer-menu{position:fixed; display:block; width:240px; border-radius:8px; font-size:13px; padding:6px 8px; box-shadow:0 8px 20px rgba(0,0,0,0.5); z-index:10000}
+.dropdown.layer-menu div{padding:8px 12px}
+.dropdown.layer-menu div:hover{background:#3a3a3f; border-radius:10px}
+#toolBar{display:flex;gap:1px;padding:4px 6px;align-items:stretch;font-size:12px;overflow-x:auto;background:linear-gradient(#2b2b2f,#202024);border-bottom:1px solid var(--border)}
+.tool-group{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 8px 0px;border-right:1px solid var(--border);align-self:stretch}
+.tool-group:last-child{border-right:none}
+.tool-row{display:flex;gap:4px;justify-content:center;align-items:center;flex-wrap:wrap}
+.group-label{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:0.5px;text-align:center;line-height:1}
+.tool-btn{min-width:32px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:3px;border:1px solid transparent;background:transparent;color:var(--text);font-size:16px;padding:0 6px;cursor:pointer}
+.tool-btn:hover{background:rgba(255,255,255,0.1)}
+.tool-btn.active{background:var(--accent-green);color:#0b1c10;border-color:transparent}
+.tool-btn.needs-selection{opacity:0.45;filter:saturate(0.5);}
+.slider-stack{display:flex;flex-direction:column;gap:2px;min-width:120px;justify-content:center}
+.slider-label{font-size:11px;color:#cfd2da;line-height:1}
+.brush-row{justify-content:center;align-items:center;gap:8px}
+.color-palette{display:grid;grid-template-columns:repeat(10,18px);gap:4px;max-width:200px}
+.color-swatch{width:18px;height:18px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform 0.1s}
+.color-swatch:hover{transform:scale(1.15)}
+.color-swatch.active{border-color:#4FC3F7}
+.custom-color-picker{width:18px;height:18px;border-radius:50%;cursor:pointer;border:2px solid var(--border);overflow:hidden;position:relative;background:conic-gradient(from 0deg,#ff0000 0deg,#ffff00 60deg,#00ff00 120deg,#00ffff 180deg,#0000ff 240deg,#ff00ff 300deg,#ff0000 360deg)}
+.custom-color-picker input[type="color"]{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);border:none;cursor:pointer;opacity:0}
+.custom-color-picker.active{border-color:#4FC3F7}
+#brushPreview{width:36px;height:36px;border:1px solid var(--border);border-radius:4px;background:var(--panel2);display:flex;align-items:center;justify-content:center}
+#brushPreview canvas{width:100%;height:100%}
+.slider-group{display:flex;flex-direction:column;gap:3px}
+.slider-label{font-size:11px;color:#cfd2da;opacity:0.8}
+input[type="range"]{flex-shrink:0;width:120px;height:4px;-webkit-appearance:none;appearance:none;background:transparent}
+input[type="range"]::-webkit-slider-runnable-track{width:100%;height:4px;background:#c0c0c0;border-radius:2px;border:none}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#4FC3F7;cursor:pointer;margin-top:-5px}
+input[type="range"]::-moz-range-track{background:#c0c0c0;height:4px;border-radius:2px;border:none}
+input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#4FC3F7;cursor:pointer;border:none}
+#workspace{flex:1;display:flex;overflow:hidden; background:linear-gradient(#0a0c14,#1e1e2c);position:relative}
+#layers{position:absolute;right:10px;top:10px;bottom:10px;width:200px;background:rgba(37,37,38,0.85);backdrop-filter:blur(5px);padding:8px;border-radius:8px;border:1px solid var(--border);display:flex;flex-direction:column;align-items:stretch;font-size:12px;overflow-y:auto}
+#layers .layer-buttons{display:flex;gap:4px;margin-bottom:6px}
+#layers .layer-buttons button{flex:1;}
+.layer{padding:5px;border:1px solid var(--border);margin-top:5px;border-radius:4px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.layer.active{background:var(--accent)}
+.layer.hidden{opacity:0.5}
+.layer.dragging{opacity:0.6}
+.layer.drag-over{outline:1px dashed var(--accent); outline-offset:2px}
+.layer.drop-indicator-before::before,.layer.drop-indicator-after::after{content:'';position:absolute;left:0;right:0;height:3.6px;background:var(--accent);box-shadow:0 0 7px var(--accent);z-index:100}
+.layer.drop-indicator-before::before{top:-2px}
+.layer.drop-indicator-after::after{bottom:-2px}
+.layer{position:relative}
+@keyframes slideUp{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-90px);opacity:0.5}}
+@keyframes slideDown{0%{transform:translateY(0);opacity:1}100%{transform:translateY(90px);opacity:0.5}}
+.layer.animate-up{animation:slideUp 0.3s ease-out}
+.layer.animate-down{animation:slideDown 0.3s ease-out}
+.layer-preview{width:50px;height:38px;border:1px solid var(--border);border-radius:3px;flex-shrink:0;background:white}
+.layer-preview.transparent-bg{background-color:transparent;background-image:repeating-conic-gradient(#ececec 0% 25%, #f7f7f7 0% 50%);background-size:10px 10px}
+.layer-info{flex:1;display:flex;align-items:center;justify-content:space-between}
+.layer-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;margin-right:6px;flex:1 1 auto}
+.eye-icon{width:14px;height:14px;display:inline-block;background:#fff;flex-shrink:0;mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C21.27 7.61 17 4.5 12 4.5zm0 12c-2.48 0-4.5-2.02-4.5-4.5S9.52 7.5 12 7.5s4.5 2.02 4.5 4.5-2.02 4.5-4.5 4.5z"/></svg>');-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C21.27 7.61 17 4.5 12 4.5zm0 12c-2.48 0-4.5-2.02-4.5-4.5S9.52 7.5 12 7.5s4.5 2.02 4.5 4.5-2.02 4.5-4.5 4.5z"/></svg>');cursor:pointer}
+#canvasWrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative; background:radial-gradient(circle at var(--bg-cx, 50%) var(--bg-cy, 50%), #1a1633 0%, #0a1224 55%, #1c2029 100%);padding-right:210px;padding-left:60px;padding-bottom:24px}
+#canvasFrame{position:relative;display:block;margin:auto}
+#canvasStack{position:relative;display:block}
+#canvasStack canvas{display:block;border:1px solid #666;background:white;transform-origin:center center;}
+#yAxis{position:fixed;left:0;width:84px;display:block;background:transparent;border:1px solid var(--border);border-right:none;z-index:6}
+#xAxis{position:fixed;bottom:0px;height:24px;display:block;background:transparent;border:1px solid var(--border);border-top:none;z-index:11}
+#axisCorner{display:none}
+#canvasStack canvas.transparent-bg{
+  background-color: transparent;
+  background-image: repeating-conic-gradient(#ececec 0% 25%, #f7f7f7 0% 50%);
+  background-size: 20px 20px;
+}
+#status{height:24px;background:var(--panel);display:flex;align-items:center;padding:0 12px;font-size:12px;position:relative;z-index:10}
+#status > span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#info{text-align:left}
+#coords{text-align:center;display:none;opacity:0.92}
+#zoomInfo{text-align:right}
+.text-editor{position:absolute; min-width:24px; min-height:1.2em; padding:5px 7px; border:1px dashed #4FC3F7; border-radius:5px; background:transparent; color:inherit; outline:none; white-space:pre-wrap; overflow:hidden;}
+.modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:1000}
+.modal{background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:12px; color:var(--text); width:320px; box-shadow:0 8px 20px rgba(0,0,0,0.5)}
+.modal h3{margin:0 0 8px 0; font-size:15px}
+.form-row{display:flex; align-items:center; gap:8px; margin:6px 0}
+.form-row label{min-width:100px; font-size:12px; color:#cfd2da}
+.form-row input[type="number"]{width:100px}
+.modal .muted{font-size:11px; color:#aab0b6}
+.modal-footer{display:flex; justify-content:flex-end; gap:8px; margin-top:12px}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideOut{from{transform:translateX(0);opacity:1}to{transform:translateX(100%);opacity:0}}
+</style>
+</head>
+<body>
+<div id="ribbon">
+  <div id="menuBar">
+    <div class="menu" onclick="toggleMenu(this)">File
+      <div class="dropdown">
+        <div onclick="newFile()">New</div>
+        <div onclick="openFile()">Open File</div>
+        <div onclick="importToCanvas()">Import to Canvas</div>
+        <div onclick="saveImage()">Save As</div>
+        <div onclick="changeResolution()">Set Resolution</div>
+      </div>
+    </div>
+    <div class="menu" onclick="toggleMenu(this)">Edit
+      <div class="dropdown">
+        <div onclick="undo()">Undo</div>
+        <div onclick="redo()">Redo</div>
+      </div>
+    </div>
+    <div class="menu" onclick="toggleMenu(this)">View
+      <div class="dropdown">
+        <div onclick="zoomIn()">Zoom In</div>
+        <div onclick="zoomOut()">Zoom Out</div>
+        <div onclick="resetZoom()">Reset</div>
+        <div onclick="toggleAxes()">Toggle Rulers</div>
+      </div>
+    </div>
+    <div class="menu" onclick="toggleMenu(this)">Enchance
+      <div class="dropdown">
+        <div onclick="aiUpscale()">AI Upscale</div>
+        <div onclick="compress()">Compress</div>
+        <div onclick="noiseReduction()">Noise Reduction</div>
+        <div onclick="sharpening()">Sharpening</div>
+      </div>
+    </div>
+    <div class="menu-icons">
+      <button class="icon-btn" onclick="undo()" title="Undo (Ctrl+Z)">↺</button>
+      <button class="icon-btn" onclick="redo()" title="Redo (Ctrl+Y)">↻</button>
+    </div>
+  </div>
+  <div id="toolBar">
+    <div class="tool-group">
+      <div class="group-label">Selection</div>
+      <div class="tool-row">
+        <button class="tool-btn" id="btnSelectArea" data-tool="select" title="Select Area" onclick="setTool('select')">▣</button>
+        <button class="tool-btn" id="btnSelectFreehand" data-tool="lasso" title="Freehand Select" onclick="setTool('lasso')">✏️</button>
+        <button class="tool-btn" id="btnCropSelection" title="Crop To Selection" onclick="cropToSelection()" disabled>✂️</button>
+        <button class="tool-btn" id="btnResizeSkew" title="Resize and Skew" onclick="openResizeSkewDialog()">⟷</button>
+        <button class="tool-btn" id="btnGridSnap" title="Grid Snap" onclick="toggleGridSnap()">⊞</button>
+      </div>
+    </div>
+    <div class="tool-group">
+      <div class="group-label">Image</div>
+      <div class="tool-row">
+        <button class="tool-btn" id="btnBgToggle" title="Background: White" onclick="toggleBackground()">▦</button>
+        <button class="tool-btn" id="btnRotate" title="Rotate Selection" onclick="openRotateMenu(event)" disabled>↻</button>
+        <button class="tool-btn" id="btnFlip" title="Flip Selection" onclick="openFlipMenu(event)" disabled>⇄</button>
+        <button class="tool-btn" id="btnBlur" title="Blur" onclick="applyBlurToSelection()">💨</button>
+        <button class="tool-btn" id="btnBgRemover" title="Remove Background" onclick="removeBackground()">🗑️</button>
+        <button class="tool-btn" id="btnAiUpscale" title="AI Upscale" onclick="openAiUpscaleDialog()">✨</button>
+      </div>
+    </div>
+    <div class="tool-group">
+      <div class="group-label">Tools</div>
+      <div class="tool-row">
+        <button class="tool-btn" data-tool="brush" title="Brush" onclick="setTool('brush')">✏️</button>
+        <button class="tool-btn" data-tool="gradbrush" title="Gradient Brush (lasso to sample)" onclick="setTool('gradbrush')">🌈</button>
+        <button class="tool-btn" data-tool="eraser" title="Eraser" onclick="setTool('eraser')">⬜</button>
+        <button class="tool-btn" data-tool="blur" title="Blur" onclick="setTool('blur')">💨</button>
+        <button class="tool-btn" data-tool="line" title="Line" onclick="setTool('line')">／</button>
+        <button class="tool-btn" data-tool="fill" title="Fill" onclick="setTool('fill')">🪣</button>
+        <button class="tool-btn" data-tool="picker" title="Color Picker" onclick="setTool('picker')">🧪</button>
+        <button class="tool-btn" data-tool="text" title="Text" onclick="setTool('text')">A</button>
+      </div>
+    </div>
+    <div class="tool-group">
+      <div class="group-label">Brushes</div>
+      <div class="tool-row brush-row">
+        <div id="brushPreview"><canvas></canvas></div>
+        <div class="slider-stack">
+          <span class="slider-label">Size</span>
+          <input type="range" id="size" min="1" max="40" value="8">
+        </div>
+        <div class="slider-stack">
+          <span class="slider-label">Opacity</span>
+          <input type="range" id="opacity" min="0" max="100" value="100">
+        </div>
+      </div>
+    </div>
+    <div class="tool-group">
+      <div class="group-label">Shapes</div>
+      <div class="tool-row">
+        <button class="tool-btn" data-tool="rect" title="Rectangle" onclick="setTool('rect')">▭</button>
+        <button class="tool-btn" data-tool="roundrect" title="Rounded Rectangle" onclick="setTool('roundrect')">▭</button>
+        <button class="tool-btn" data-tool="circle" title="Circle" onclick="setTool('circle')">◯</button>
+        <button class="tool-btn" data-tool="triangle" title="Triangle" onclick="setTool('triangle')">△</button>
+        <button class="tool-btn" data-tool="star" title="Star" onclick="setTool('star')">★</button>
+        <button class="tool-btn" data-tool="arrowup" title="Arrow Up" onclick="setTool('arrowup')">↑</button>
+        <button class="tool-btn" data-tool="arrowdown" title="Arrow Down" onclick="setTool('arrowdown')">↓</button>
+        <button class="tool-btn" data-tool="arrowleft" title="Arrow Left" onclick="setTool('arrowleft')">←</button>
+        <button class="tool-btn" data-tool="arrowright" title="Arrow Right" onclick="setTool('arrowright')">→</button>
+      </div>
+    </div>
+    <div class="tool-group">
+      <div class="group-label">Colors</div>
+      <div class="tool-row">
+        <div class="color-palette" id="colorPalette"></div>
+      </div>
+    </div>
+    <div class="tool-group">
+      <div class="group-label">Text</div>
+      <div class="tool-row">
+        <select id="fontSelect"><option>Arial</option><option>Verdana</option><option>Times New Roman</option></select>
+        <input type="number" id="fontSize" value="20" style="width:70px">
+      </div>
+    </div>
+    <div class="tool-group">
+      <div class="group-label">Zoom</div>
+      <div class="tool-row">
+        <button class="tool-btn" onclick="zoomIn()" title="Zoom In">＋</button>
+        <button class="tool-btn" onclick="zoomOut()" title="Zoom Out">－</button>
+      </div>
+    </div>
+  </div>
+</div>
+  <div id="workspace">
+    <div id="canvasWrap">
+      <div id="canvasFrame">
+        <canvas id="yAxis"></canvas>
+        <div id="canvasStack">
+          <canvas id="main" width="1920" height="1080"></canvas>
+        </div>
+        <div id="axisCorner"></div>
+        <canvas id="xAxis"></canvas>
+      </div>
+    </div>
+    <div id="layers">
+      <div class="layer-buttons">
+        <button onclick="addLayer()">＋ Layer</button>
+        <button onclick="removeLayer()">− Layer</button>
+      </div>
+      <div id="layerList"></div>
+    </div>
+  </div>
+<div id="status"><span id="info"></span><span id="coords"></span><span id="zoomInfo">100%</span></div>
+<script>
+function toggleMenu(el){document.querySelectorAll('.menu').forEach(m=>{if(m!==el) m.classList.remove('open');}); el.classList.toggle('open');}
+document.body.addEventListener('click', e=>{if(!e.target.closest('.menu')) document.querySelectorAll('.menu').forEach(m=>m.classList.remove('open'));});
+
+const main=document.getElementById('main');
+const canvasWrap=document.getElementById('canvasWrap');
+const ctxMain=main.getContext('2d');
+const coordsEl=document.getElementById('coords');
+const xAxis=document.getElementById('xAxis');
+const yAxis=document.getElementById('yAxis');
+const AXIS_Y_W=32;
+const AXIS_X_H=24;
+let axisRaf=0;
+let pendingAxisPos=null;
+let axisPointerInside=false;
+let axisBaseX=null;
+let axisBaseY=null;
+let axisBaseKey='';
+let axisVisible=true;
+let layers=[],activeLayer=0,tool='brush',drawing=false,startPos=null,preview=null;
+const baseScale=0.65;
+let scale=1;
+let history=[],redoStack=[];
+let backgroundMode='white';
+let gridSnapEnabled=false;
+const gridSnapPercentStep=10;
+let activeInsert=null;
+let insertAction=null;
+let insertHandle=null;
+let insertStart={};
+let brushOpacity=1;
+let shapePoints=[];
+let gradientBrushState = { phase: 'sample', info: null };
+let textEditorEl=null;
+let copiedInsert=null;
+
+function resetGradientBrushState(){
+  gradientBrushState = { phase: 'sample', info: null };
+}
+
+function clamp(v, min, max){
+  return Math.max(min, Math.min(max, v));
+}
+
+function toRgbCss(rgb){
+  const r = clamp(Math.round(rgb[0] || 0), 0, 255);
+  const g = clamp(Math.round(rgb[1] || 0), 0, 255);
+  const b = clamp(Math.round(rgb[2] || 0), 0, 255);
+  return `rgb(${r},${g},${b})`;
+}
+
+function computeAverageColorFromImageData(imgData, x0, y0, x1, y1){
+  const w = imgData.width;
+  const h = imgData.height;
+  const data = imgData.data;
+  const sx = clamp(Math.floor(x0), 0, w);
+  const sy = clamp(Math.floor(y0), 0, h);
+  const ex = clamp(Math.ceil(x1), 0, w);
+  const ey = clamp(Math.ceil(y1), 0, h);
+  let r=0, g=0, b=0, count=0;
+  for(let y=sy; y<ey; y++){
+    let idx = (y*w + sx) * 4;
+    for(let x=sx; x<ex; x++){
+      const a = data[idx+3];
+      if(a > 0){
+        r += data[idx];
+        g += data[idx+1];
+        b += data[idx+2];
+        count++;
+      }
+      idx += 4;
+    }
+  }
+  if(count === 0) return null;
+  return [r/count, g/count, b/count];
+}
+
+function buildCompositeCanvasForSampling(){
+  const c = document.createElement('canvas');
+  c.width = main.width;
+  c.height = main.height;
+  const cctx = c.getContext('2d', { willReadFrequently: true });
+  cctx.setTransform(1,0,0,1,0,0);
+  cctx.imageSmoothingEnabled = false;
+  if(backgroundMode === 'white'){
+    cctx.fillStyle = 'white';
+    cctx.fillRect(0, 0, c.width, c.height);
+  } else {
+    cctx.clearRect(0, 0, c.width, c.height);
+  }
+  layers.forEach(l=>{ if(l.visible) cctx.drawImage(l.canvas, 0, 0); });
+  if(activeInsert){
+    drawActiveInsert(cctx);
+  }
+  return c;
+}
+
+function extractLinearGradientFromPolygon(points){
+  if(!points || points.length < 3) return null;
+
+  let minX = points[0][0], maxX = points[0][0];
+  let minY = points[0][1], maxY = points[0][1];
+  for(const p of points){
+    minX = Math.min(minX, p[0]);
+    maxX = Math.max(maxX, p[0]);
+    minY = Math.min(minY, p[1]);
+    maxY = Math.max(maxY, p[1]);
+  }
+  const sx = clamp(Math.floor(minX), 0, main.width);
+  const sy = clamp(Math.floor(minY), 0, main.height);
+  const ex = clamp(Math.ceil(maxX), 0, main.width);
+  const ey = clamp(Math.ceil(maxY), 0, main.height);
+  const bw = Math.max(1, ex - sx);
+  const bh = Math.max(1, ey - sy);
+  if(bw < 2 && bh < 2) return null;
+
+  const composite = buildCompositeCanvasForSampling();
+
+  const off = document.createElement('canvas');
+  off.width = bw;
+  off.height = bh;
+  const octx = off.getContext('2d', { willReadFrequently: true });
+  octx.imageSmoothingEnabled = false;
+  octx.clearRect(0, 0, bw, bh);
+  octx.save();
+  octx.beginPath();
+  octx.moveTo(points[0][0] - sx, points[0][1] - sy);
+  for(let i=1;i<points.length;i++){
+    octx.lineTo(points[i][0] - sx, points[i][1] - sy);
+  }
+  octx.closePath();
+  octx.clip();
+  octx.drawImage(composite, -sx, -sy);
+  octx.restore();
+
+  const imgData = octx.getImageData(0, 0, bw, bh);
+  const horizontal = bw >= bh;
+  const stripSize = clamp(Math.round((horizontal ? bw : bh) * 0.08), 2, 24);
+
+  let c0 = null;
+  let c1 = null;
+  if(horizontal){
+    c0 = computeAverageColorFromImageData(imgData, 0, 0, stripSize, bh);
+    c1 = computeAverageColorFromImageData(imgData, bw - stripSize, 0, bw, bh);
+  } else {
+    c0 = computeAverageColorFromImageData(imgData, 0, 0, bw, stripSize);
+    c1 = computeAverageColorFromImageData(imgData, 0, bh - stripSize, bw, bh);
+  }
+
+  const overall = computeAverageColorFromImageData(imgData, 0, 0, bw, bh) || [0,0,0];
+  if(!c0) c0 = c1 || overall;
+  if(!c1) c1 = c0 || overall;
+
+  const midX = sx + bw/2;
+  const midY = sy + bh/2;
+  const info = {
+    x0: horizontal ? sx : midX,
+    y0: horizontal ? midY : sy,
+    x1: horizontal ? (sx + bw) : midX,
+    y1: horizontal ? midY : (sy + bh),
+    c0: toRgbCss(c0),
+    c1: toRgbCss(c1)
+  };
+  return info;
+}
+
+function makeGradientBrushStrokeStyle(ctx){
+  const info = gradientBrushState?.info;
+  if(!info) return document.getElementById('color').value;
+  const g = ctx.createLinearGradient(info.x0, info.y0, info.x1, info.y1);
+  g.addColorStop(0, info.c0);
+  g.addColorStop(1, info.c1);
+  return g;
+}
+
+function updateCanvasWrapBackgroundCenter(){
+  if(!canvasWrap || !main) return;
+  const wrapRect = canvasWrap.getBoundingClientRect();
+  const canvasRect = main.getBoundingClientRect();
+  const cx = (canvasRect.left - wrapRect.left) + (canvasRect.width / 2);
+  const cy = (canvasRect.top - wrapRect.top) + (canvasRect.height / 2);
+  canvasWrap.style.setProperty('--bg-cx', cx + 'px');
+  canvasWrap.style.setProperty('--bg-cy', cy + 'px');
+}
+
+
+function createLayer(name=''){const c=document.createElement('canvas');c.width=main.width;c.height=main.height; const ctx=c.getContext('2d', { willReadFrequently: true }); ctx.clearRect(0,0,c.width,c.height); return {canvas:c,ctx:ctx,visible:true,name:name};}
+function addLayer(){
+  if(activeInsert){
+    bakeActiveInsert();
+  }
+  const layerNum = layers.length + 1;
+  layers.push(createLayer(`Layer ${layerNum}`)); 
+  activeLayer=layers.length-1; 
+  refreshLayers(); 
+  redraw(); 
+  saveState();
+}
+function removeLayer(){if(layers.length<=1)return; layers.splice(activeLayer,1); activeLayer=Math.max(0,activeLayer-1); refreshLayers(); redraw(); saveState();}
+function toggleLayer(i){layers[i].visible=!layers[i].visible; refreshLayers(); redraw();}
+function refreshLayers(){
+  const layerList=document.getElementById('layerList');
+  layerList.innerHTML='';
+
+  layerList.ondragover = (e)=>{ e.preventDefault(); };
+  layerList.ondrop = (e)=>{
+    e.preventDefault();
+    const from = parseInt(e.dataTransfer?.getData('text/plain')||'-1', 10);
+    if(Number.isNaN(from) || from < 0 || from >= layers.length) return;
+    reorderLayers(from, layers.length, false);
+  };
+
+  layers.forEach((l,i)=>{
+    const d=document.createElement('div');
+    d.className='layer'+(i===activeLayer?' active':'')+(l.visible?'':' hidden');
+    d.draggable = true;
+    d.dataset.layerIndex = String(i);
+
+    const preview=document.createElement('canvas');
+    preview.className='layer-preview'+(backgroundMode==='transparent'?' transparent-bg':'');
+    preview.width=72;
+    preview.height=54;
+    const pctx=preview.getContext('2d');
+    pctx.imageSmoothingEnabled=true;
+    pctx.imageSmoothingQuality='high';
+
+    if(backgroundMode==='white'){
+      pctx.fillStyle='white';
+      pctx.fillRect(0,0,72,54);
+    }
+
+    pctx.drawImage(l.canvas, 0, 0, l.canvas.width, l.canvas.height, 0, 0, 72, 54);
+
+    const info=document.createElement('div');
+    info.className='layer-info';
+    const layerName = l.name || `Layer ${i+1}`;
+    const displayName = layerName.length > 9 ? layerName.substring(0, 9) + '...' : layerName;
+    info.innerHTML='<span class="layer-name">'+displayName+'</span><span class="eye-icon" onclick="toggleLayer('+i+')"></span>';
+
+    d.appendChild(preview);
+    d.appendChild(info);
+    d.onclick=function(e){
+      if(!e.target.classList.contains('eye-icon')){
+        if(activeInsert && activeLayer !== i){
+          bakeActiveInsert();
+        }
+        activeLayer=i;
+        refreshLayers();
+        updateCanvasMeta();
+      }
+    };
+
+    d.oncontextmenu = (e)=>{
+      e.preventDefault();
+      openLayerContextMenu(e, i, d);
+    };
+
+    d.ondragstart = (e)=>{
+      if(e.target && e.target.classList && e.target.classList.contains('eye-icon')){
+        e.preventDefault();
+        return;
+      }
+      d.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(i));
+    };
+    d.ondragend = ()=>{
+      const allLayers = document.querySelectorAll('#layerList .layer');
+      allLayers.forEach(el=>el.classList.remove('drag-over', 'dragging', 'drop-indicator-before', 'drop-indicator-after'));
+    };
+    d.ondragover = (e)=>{
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const rect = d.getBoundingClientRect();
+      const after = (e.clientY - rect.top) > (rect.height / 2);
+      d.dataset.dropAfter = after ? '1' : '0';
+      const indicators = document.querySelectorAll('#layerList .layer.drop-indicator-before, #layerList .layer.drop-indicator-after');
+      indicators.forEach(el=>el.classList.remove('drop-indicator-before', 'drop-indicator-after'));
+      d.classList.add(after ? 'drop-indicator-after' : 'drop-indicator-before');
+    };
+    d.ondragleave = ()=>{
+      d.classList.remove('drop-indicator-before', 'drop-indicator-after');
+    };
+    d.ondrop = (e)=>{
+      e.preventDefault();
+      d.classList.remove('drag-over');
+      const from = parseInt(e.dataTransfer?.getData('text/plain')||'-1', 10);
+      if(Number.isNaN(from) || from < 0 || from >= layers.length) return;
+
+      const targetIndex = parseInt(d.dataset.layerIndex || '-1', 10);
+      if(Number.isNaN(targetIndex) || targetIndex < 0 || targetIndex >= layers.length) return;
+
+      const after = d.dataset.dropAfter === '1';
+      reorderLayers(from, targetIndex, after);
+    };
+
+    layerList.appendChild(d);
+  });
+}
+
+function reorderLayers(fromIndex, targetIndex, insertAfter){
+  if(fromIndex < 0 || fromIndex >= layers.length) return;
+  if(targetIndex < 0 || targetIndex >= layers.length) return;
+
+  let insertIndex = insertAfter ? targetIndex + 1 : targetIndex;
+
+  if(fromIndex === insertIndex || fromIndex === insertIndex - 1) return;
+
+  const [moved] = layers.splice(fromIndex, 1);
+
+  if(fromIndex < insertIndex) {
+    insertIndex -= 1;
+  }
+
+  insertIndex = Math.max(0, Math.min(layers.length, insertIndex));
+  layers.splice(insertIndex, 0, moved);
+
+  if(activeLayer === fromIndex){
+    activeLayer = insertIndex;
+  } else if(fromIndex < activeLayer && insertIndex >= activeLayer){
+    activeLayer -= 1;
+  } else if(fromIndex > activeLayer && insertIndex <= activeLayer){
+    activeLayer += 1;
+  }
+
+  refreshLayers();
+  redraw();
+  saveState();
+}
+function setTool(t){
+  const prev = tool;
+  tool=t;
+  if(t==='gradbrush' && prev!==t){
+    resetGradientBrushState();
+  }
+  updateActiveToolButton();
+}
+function updateActiveToolButton(){
+  document.querySelectorAll('#toolBar .tool-btn').forEach(btn=>btn.classList.remove('active'));
+  const btn=document.querySelector(`#toolBar .tool-btn[data-tool="${tool}"]`);
+  if(btn) btn.classList.add('active');
+}
+
+function openLayerContextMenu(e, index, el){
+  e.stopPropagation();
+  closeAllContextMenus();
+  const menu=document.createElement('div');
+  menu.className='dropdown layer-menu';
+  menu.style.display='block';
+  menu.style.position='fixed';
+
+  const canMerge = index < layers.length - 1;
+  const canMoveUp = index > 0;
+  const canMoveDown = index < layers.length - 1;
+  const canDelete = layers.length > 1;
+  const isVisible = !!layers[index].visible;
+
+  const hideLabel = isVisible ? 'Hide layer' : 'Show layer';
+
+  menu.innerHTML = `
+    <div onclick="layerMenuAction('toggle', ${index})">${hideLabel}</div>
+    <div onclick="layerMenuAction('rename', ${index})">Rename layer</div>
+    <div onclick="layerMenuAction('duplicate', ${index})">Duplicate layer</div>
+    <div class="${canMerge?'':'disabled'}" onclick="${canMerge?`layerMenuAction('mergeDown', ${index})`:''}">Merge down</div>
+    <div class="${canMoveUp?'':'disabled'}" onclick="${canMoveUp?`layerMenuAction('moveUp', ${index})`:''}">Move up</div>
+    <div class="${canMoveDown?'':'disabled'}" onclick="${canMoveDown?`layerMenuAction('moveDown', ${index})`:''}">Move down</div>
+    <div class="${canDelete?'':'disabled'}" onclick="${canDelete?`layerMenuAction('delete', ${index})`:''}">Delete layer</div>
+  `;
+  menu.dataset.contextMenu='true';
+  document.body.appendChild(menu);
+
+  const layersEl = document.getElementById('layers');
+  const panelRect = layersEl.getBoundingClientRect();
+  const itemRect = el.getBoundingClientRect();
+  const menuRect = menu.getBoundingClientRect();
+  const margin = 12;
+  let left = panelRect.left - menuRect.width - margin;
+  if(left < margin) left = margin;
+  const viewportH = window.innerHeight || document.documentElement.clientHeight;
+  let top = itemRect.top;
+  if(top < margin) top = margin;
+  const maxTop = viewportH - menuRect.height - margin;
+  if(top > maxTop) top = Math.max(margin, maxTop);
+  menu.style.left = Math.round(left) + 'px';
+  menu.style.top = Math.round(top) + 'px';
+}
+
+function layerMenuAction(action, i){
+  closeAllContextMenus();
+  if(activeInsert){ bakeActiveInsert(); }
+  const layer = layers[i];
+  if(action==='toggle'){
+    layer.visible = !layer.visible;
+    refreshLayers(); redraw(); saveState();
+    return;
+  }
+  if(action==='rename'){
+    openRenameLayerDialog(i);
+    return;
+  }
+  if(action==='duplicate'){
+    const origName = layer.name || `Layer ${i+1}`;
+    const dup = createLayer(origName + ' copy');
+    dup.visible = layer.visible;
+    dup.ctx.drawImage(layer.canvas, 0, 0);
+    layers.splice(i+1, 0, dup);
+    activeLayer = i+1;
+    refreshLayers(); redraw(); saveState();
+    return;
+  }
+  if(action==='mergeDown'){
+    if(i < layers.length - 1){
+      const below = layers[i+1];
+      below.ctx.drawImage(layers[i].canvas, 0, 0);
+      layers.splice(i, 1);
+      if(activeLayer === i){ activeLayer = Math.max(0, i); }
+      else if(activeLayer > i){ activeLayer -= 1; }
+      refreshLayers(); redraw(); saveState();
+    }
+    return;
+  }
+  if(action==='moveUp'){
+    if(i > 0){
+      const layerEl = document.querySelector(`[data-layer-index="${i}"]`);
+      if(layerEl){
+        layerEl.classList.add('animate-up');
+        setTimeout(()=>{
+          const temp = layers[i];
+          layers[i] = layers[i-1];
+          layers[i-1] = temp;
+          if(activeLayer === i) activeLayer = i-1; else if(activeLayer === i-1) activeLayer = i;
+          refreshLayers(); redraw(); saveState();
+        }, 150);
+      }
+    }
+    return;
+  }
+  if(action==='moveDown'){
+    if(i < layers.length - 1){
+      const layerEl = document.querySelector(`[data-layer-index="${i}"]`);
+      if(layerEl){
+        layerEl.classList.add('animate-down');
+        setTimeout(()=>{
+          const temp = layers[i];
+          layers[i] = layers[i+1];
+          layers[i+1] = temp;
+          if(activeLayer === i) activeLayer = i+1; else if(activeLayer === i+1) activeLayer = i;
+          refreshLayers(); redraw(); saveState();
+        }, 150);
+      }
+    }
+    return;
+  }
+  if(action==='delete'){
+    if(layers.length > 1){
+      layers.splice(i,1);
+      if(activeLayer >= layers.length) activeLayer = layers.length - 1;
+      refreshLayers(); redraw(); saveState();
+    }
+  }
+}
+
+function updateGridSnapButton(){
+  const btn=document.getElementById('btnGridSnap');
+  if(!btn) return;
+  btn.classList.toggle('active', !!gridSnapEnabled);
+  btn.title = gridSnapEnabled
+    ? `Grid Snap: On (snaps to ${gridSnapPercentStep}% lines)`
+    : 'Grid Snap: Off';
+}
+
+function toggleGridSnap(){
+  gridSnapEnabled = !gridSnapEnabled;
+  updateGridSnapButton();
+  updateZoomInfo();
+  redraw();
+}
+
+function snapToPercentGrid(value, extent){
+  if(!extent || extent <= 0) return value;
+  const step = Math.max(1, gridSnapPercentStep) / 100;
+  const spacing = extent * step;
+  if(!spacing) return value;
+  return Math.round(value / spacing) * spacing;
+}
+
+function getSnapInfo(){
+  if(!(gridSnapEnabled && activeInsert)) return null;
+  const sx = snapToPercentGrid(activeInsert.cx, main.width);
+  const sy = snapToPercentGrid(activeInsert.cy, main.height);
+  const xPct = Math.round((sx / main.width) * 100);
+  const yPct = Math.round((sy / main.height) * 100);
+  return {sx, sy, xPct, yPct};
+}
+
+function drawSnapGuides(ctx){
+  const snap = getSnapInfo();
+  if(!snap) return;
+  const x = Math.round(snap.sx) + 0.5;
+  const y = Math.round(snap.sy) + 0.5;
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(79, 195, 247, 0.28)';
+  ctx.beginPath();
+  ctx.moveTo(x, 0);
+  ctx.lineTo(x, main.height);
+  ctx.moveTo(0, y);
+  ctx.lineTo(main.width, y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function updateZoomInfo(){
+  const el=document.getElementById('zoomInfo');
+  if(!el) return;
+  const zoomText = Math.round(scale*100) + '%';
+  if(!gridSnapEnabled){
+    el.textContent = zoomText;
+    return;
+  }
+  const snap = getSnapInfo();
+  if(snap){
+    el.innerHTML = `Snap: ${snap.xPct}% , ${snap.yPct}%&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;${zoomText}`;
+  } else {
+    el.innerHTML = `Snap: On&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;${zoomText}`;
+  }
+}
+
+function updateBrushPreview(){
+  const previewCanvas=document.querySelector('#brushPreview canvas');
+  const ctx=previewCanvas.getContext('2d');
+  const sz=40;
+  previewCanvas.width=sz;
+  previewCanvas.height=sz;
+  ctx.fillStyle=document.getElementById('color').value;
+  const brushSize=parseFloat(document.getElementById('size').value);
+  ctx.globalAlpha=brushOpacity;
+  ctx.beginPath();
+  ctx.arc(sz/2, sz/2, brushSize/2, 0, 6.283185307);
+  ctx.fill();
+}
+
+function updateCanvasMeta(){
+  const activeName = layers[activeLayer]?.name || `Layer ${activeLayer+1}`;
+  const info = document.getElementById('info');
+  info.innerHTML = main.width+' × '+main.height+'&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;'+activeName;
+  document.documentElement.style.setProperty('--cw',main.width+'px');
+  document.documentElement.style.setProperty('--ch',main.height+'px');
+}
+
+function showNotification(message, duration = 3000){
+  const notification = document.createElement('div');
+  notification.style.cssText = `
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--accent-green);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 10001;
+    animation: slideIn 0.3s ease-out;
+  `;
+  notification.textContent = message;
+  document.body.appendChild(notification);
+
+  setTimeout(() => {
+    notification.style.animation = 'slideOut 0.3s ease-out';
+    setTimeout(() => document.body.removeChild(notification), 300);
+  }, duration);
+}
+
+function updateUiScale(){
+  const basePx=14;
+  const dpr=window.devicePixelRatio||1;
+  document.documentElement.style.fontSize=(basePx/dpr)+'px';
+}
+
+function updateCanvasScrollbars(){
+  if(!canvasWrap) return;
+  const applied = getAppliedScale();
+  const scaledW = main.width * applied;
+  const scaledH = main.height * applied;
+  const availW = canvasWrap.clientWidth;
+  const availH = canvasWrap.clientHeight;
+  canvasWrap.style.overflow = (scaledW > availW || scaledH > availH) ? 'auto' : 'hidden';
+  updateCanvasWrapBackgroundCenter();
+}
+
+function resizeCanvas(newW,newH){
+  main.width=newW; main.height=newH;
+  layers = layers.map(l=>{
+    const nc=document.createElement('canvas');
+    nc.width=newW; nc.height=newH;
+    const nctx=nc.getContext('2d');
+    nctx.drawImage(l.canvas,0,0);
+    return {canvas:nc, ctx:nctx, visible:l.visible};
+  });
+  updateCanvasMeta();
+  redraw();
+  applyCanvasScale();
+  updateCanvasScrollbars();
+}
+
+function ensureCanvasFitsImage(img){
+  const newW=Math.max(main.width, img.width);
+  const newH=Math.max(main.height, img.height);
+  if(newW!==main.width || newH!==main.height){
+    resizeCanvas(newW,newH);
+    saveState();
+  }
+}
+
+function saveState(){
+  history.push({
+    w: main.width,
+    h: main.height,
+    layers: layers.map(l=>({ src: l.canvas.toDataURL(), visible: l.visible, name: l.name }))
+  });
+  redoStack=[];
+}
+function undo(){
+  if(history.length <= 1) return;
+  const current = history.pop();
+  redoStack.push(current);
+  activeInsert=null; insertAction=null; insertHandle=null; insertStart={};
+  closeAllContextMenus();
+  load(history[history.length - 1]);
+}
+function redo(){
+  if(!redoStack.length) return;
+  const next = redoStack.pop();
+  history.push(next);
+  activeInsert=null; insertAction=null; insertHandle=null; insertStart={};
+  closeAllContextMenus();
+  load(next);
+}
+function load(snapshot){
+  const isLegacy = Array.isArray(snapshot);
+  const layerSnaps = isLegacy ? snapshot.map(src=>({src, visible:true})) : (snapshot?.layers || []);
+
+  if(!isLegacy && snapshot && typeof snapshot.w === 'number' && typeof snapshot.h === 'number'){
+    main.width = snapshot.w;
+    main.height = snapshot.h;
+    updateCanvasMeta();
+    applyCanvasScale();
+    updateCanvasScrollbars();
+  }
+
+  layers=[];
+  layerSnaps.forEach((ls, idx)=>{
+    const c=createLayer(ls.name || `Layer ${idx+1}`);
+    c.visible = ls.visible !== false;
+    const img=new Image();
+    img.onload=function(){c.ctx.drawImage(img,0,0); redraw();};
+    img.src=ls.src;
+    layers.push(c);
+  });
+  activeLayer=0;
+  refreshLayers();
+  redraw();
+}
+
+function applyCanvasScale(){
+  const applied = getAppliedScale();
+  const cssW = main.width * applied;
+  const cssH = main.height * applied;
+  main.style.width = cssW+'px';
+  main.style.height = cssH+'px';
+  main.style.transform='';
+  renderAxisBases();
+  updateCanvasScrollbars();
+  updateCanvasWrapBackgroundCenter();
+}
+
+function handleCtrlWheelZoom(e){
+  if(!e.ctrlKey) return;
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  scale = Math.min(8, Math.max(0.1, scale * factor));
+  updateZoomInfo();
+  applyCanvasScale();
+}
+
+function getAppliedScale(){
+  return scale * baseScale;
+}
+
+function redraw(){
+  ctxMain.setTransform(1,0,0,1,0,0);
+  ctxMain.imageSmoothingEnabled=false;
+  if(backgroundMode==='white'){
+    ctxMain.fillStyle='white';
+    ctxMain.fillRect(0,0,main.width,main.height);
+  } else {
+    ctxMain.clearRect(0,0,main.width,main.height);
+  }
+  layers.forEach(l=>{if(l.visible) ctxMain.drawImage(l.canvas,0,0);});
+  if(preview){
+    const isBrushPreview = (tool==='brush') || (tool==='gradbrush' && gradientBrushState.phase==='draw');
+    if(isBrushPreview) ctxMain.globalAlpha=brushOpacity;
+    ctxMain.drawImage(preview,0,0);
+    if(isBrushPreview) ctxMain.globalAlpha=1;
+  }
+  if(activeInsert){ drawActiveInsert(ctxMain); }
+  if(gridSnapEnabled && activeInsert){ drawSnapGuides(ctxMain); }
+  updateZoomInfo();
+  updateAxisPositions();
+}
+
+function drawArrow(ctx, x0, y0, x1, y1){
+  const lw = typeof ctx.lineWidth === 'number' ? ctx.lineWidth : 1;
+  const head = Math.max(6, lw * 2.2);
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  ctx.stroke();
+  const ang = Math.atan2(y1 - y0, x1 - x0);
+  const PI_6 = 0.5235987755776356;
+  const hx1 = x1 - head * Math.cos(ang - PI_6);
+  const hy1 = y1 - head * Math.sin(ang - PI_6);
+  const hx2 = x1 - head * Math.cos(ang + PI_6);
+  const hy2 = y1 - head * Math.sin(ang + PI_6);
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(hx1, hy1);
+  ctx.lineTo(hx2, hy2);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function snapArrowEndpoints(tool, x0, y0, x1, y1){
+  if(tool==='arrowleft' || tool==='arrowright') return {x0, y0, x1, y1: y0};
+  if(tool==='arrowup' || tool==='arrowdown') return {x0, y0, x1: x0, y1};
+  return {x0, y0, x1, y1};
+}
+
+main.addEventListener('pointerdown', e=>{
+  closeAllContextMenus();
+  try{ main.setPointerCapture(e.pointerId); }catch{}
+  const pos=getPos(e);
+  if(textEditorEl){
+    if(!e.target || e.target!==textEditorEl && !textEditorEl.contains(e.target)){
+      finalizeTextEditor(true);
+      return;
+    }
+    return;
+  }
+  if(activeInsert){
+    const hit = hitTestActiveInsert(pos.x, pos.y);
+    if(hit.type==='rotate'){
+      insertAction='rotate'; insertHandle=null;
+      insertStart={ angleAtStart: Math.atan2(pos.y - activeInsert.cy, pos.x - activeInsert.cx), baseRotation: activeInsert.rotation };
+      return;
+    } else if(hit.type==='handle'){
+      insertAction='resize'; insertHandle=hit.handle;
+      insertStart={ sel: {...activeInsert} };
+      return;
+    } else if(hit.type==='inside'){
+      insertAction='drag'; insertHandle=null;
+      insertStart={ startX: pos.x, startY: pos.y, cx: activeInsert.cx, cy: activeInsert.cy };
+      return;
+    } else {
+      bakeActiveInsert();
+      redraw();
+      updateSelectionButtons();
+      return;
+    }
+  }
+  if(tool==='gradbrush'){
+    if(gradientBrushState.phase==='draw' && gradientBrushState.info){
+      drawing=true;
+      startPos=pos;
+      preview=document.createElement('canvas');
+      preview.width=main.width;
+      preview.height=main.height;
+    } else {
+      drawing=true;
+      startPos=pos;
+      shapePoints=[[pos.x, pos.y]];
+    }
+    return;
+  }
+  if(tool==='brush'||tool==='eraser'){
+    drawing=true;
+    startPos=pos;
+    preview=document.createElement('canvas');
+    preview.width=main.width;
+    preview.height=main.height;
+  } else if(['line','rect','roundrect','circle','triangle','star','arrowup','arrowdown','arrowleft','arrowright','fill','picker','select','crop','lasso'].includes(tool)) {
+    drawing=true;
+    startPos=pos;
+    if(tool==='fill') applyFill(pos);
+    if(tool==='picker') applyColorPicker(pos);
+    if(tool==='lasso') shapePoints=[[pos.x, pos.y]];
+  } else if(tool==='text'){
+    createTextEditor(pos);
+  }
+});
+
+main.addEventListener('mouseenter', e=>{
+  const pos=getPos(e);
+  updateCoords(pos);
+  scheduleAxisMarker(pos);
+});
+
+main.addEventListener('mouseleave', ()=>{ hideCoords(); hideAxisMarker(); });
+
+main.addEventListener('mousemove', e=>{
+  const pos=getPos(e);
+  updateCoords(pos);
+  scheduleAxisMarker(pos);
+  if(activeInsert && insertAction){
+    if(insertAction==='drag'){
+      const dx=pos.x - insertStart.startX;
+      const dy=pos.y - insertStart.startY;
+      let newCx = insertStart.cx + dx;
+      let newCy = insertStart.cy + dy;
+      if(gridSnapEnabled){
+        newCx = snapToPercentGrid(newCx, main.width);
+        newCy = snapToPercentGrid(newCy, main.height);
+      }
+      activeInsert.cx = newCx;
+      activeInsert.cy = newCy;
+      redraw();
+      return;
+    }
+    if(insertAction==='rotate'){
+      const angNow = Math.atan2(pos.y - activeInsert.cy, pos.x - activeInsert.cx);
+      activeInsert.rotation = insertStart.baseRotation + (angNow - insertStart.angleAtStart);
+      redraw();
+      return;
+    }
+    if(insertAction==='resize'){
+      applyResizeFromHandle(pos.x, pos.y);
+      redraw();
+      return;
+    }
+  }
+
+  if(!drawing) return;
+  const ctx=layers[activeLayer].ctx;
+
+  if(tool==='gradbrush' && preview && gradientBrushState.phase==='draw'){
+    const pctx=preview.getContext('2d');
+    pctx.strokeStyle = makeGradientBrushStrokeStyle(pctx);
+    pctx.lineWidth=document.getElementById('size').value;
+    pctx.lineCap='round';
+    pctx.lineJoin='round';
+    pctx.globalCompositeOperation='source-over';
+    pctx.globalAlpha=1;
+    pctx.beginPath();
+    pctx.moveTo(startPos.x,startPos.y);
+    pctx.lineTo(pos.x,pos.y);
+    pctx.stroke();
+    startPos=pos;
+  }
+
+  if(tool==='brush' && preview){
+    const pctx=preview.getContext('2d');
+    pctx.strokeStyle=document.getElementById('color').value;
+    pctx.lineWidth=document.getElementById('size').value;
+    pctx.lineCap='round';
+    pctx.lineJoin='round';
+    pctx.globalCompositeOperation='source-over';
+    pctx.globalAlpha=1;
+    pctx.beginPath();
+    pctx.moveTo(startPos.x,startPos.y);
+    pctx.lineTo(pos.x,pos.y);
+    pctx.stroke();
+    startPos=pos;
+  }
+  if(tool==='eraser' && preview){
+    const pctx=preview.getContext('2d');
+    pctx.save();
+    pctx.globalCompositeOperation='destination-out';
+    pctx.lineWidth=document.getElementById('size').value;
+    pctx.beginPath();
+    pctx.moveTo(startPos.x,startPos.y);
+    pctx.lineTo(pos.x,pos.y);
+    pctx.stroke();
+    pctx.restore();
+    startPos=pos;
+  }
+  if((tool==='lasso' && drawing) || (tool==='gradbrush' && drawing && gradientBrushState.phase==='sample')){
+    shapePoints.push([pos.x, pos.y]);
+  }
+  if(['line','rect','roundrect','circle','triangle','star','arrowup','arrowdown','arrowleft','arrowright','select','crop'].includes(tool) || (tool==='lasso' && drawing) || (tool==='gradbrush' && drawing && gradientBrushState.phase==='sample')){
+    preview=document.createElement('canvas'); preview.width=main.width; preview.height=main.height;
+    const pctx=preview.getContext('2d');
+    const color=document.getElementById('color').value, size=document.getElementById('size').value;
+    pctx.lineWidth=size; pctx.strokeStyle=color; pctx.fillStyle=color; pctx.lineCap='round'; pctx.lineJoin='round';
+    const x0=startPos.x, y0=startPos.y, x1=pos.x, y1=pos.y;
+    const w=x1-x0, h=y1-y0;
+    if(tool==='line'){pctx.beginPath(); pctx.moveTo(x0,y0); pctx.lineTo(x1,y1); pctx.stroke();}
+    if(tool==='rect'){pctx.strokeRect(x0,y0,w,h);}
+    if(tool==='roundrect'){pctx.beginPath(); const r=8; pctx.moveTo(x0+r,y0); pctx.lineTo(x1-r,y0); pctx.quadraticCurveTo(x1,y0,x1,y0+r); pctx.lineTo(x1,y1-r); pctx.quadraticCurveTo(x1,y1,x1-r,y1); pctx.lineTo(x0+r,y1); pctx.quadraticCurveTo(x0,y1,x0,y1-r); pctx.lineTo(x0,y0+r); pctx.quadraticCurveTo(x0,y0,x0+r,y0); pctx.stroke();}
+    if(tool==='circle'){const r=Math.hypot(w/2, h/2); pctx.beginPath(); pctx.arc(x0+w/2,y0+h/2,r,0,6.283185307); pctx.stroke();}
+    if(tool==='triangle'){pctx.beginPath(); pctx.moveTo(x0+w/2,y0); pctx.lineTo(x1,y1); pctx.lineTo(x0,y1); pctx.closePath(); pctx.stroke();}
+    if(tool==='star'){const cx=x0+w/2, cy=y0+h/2, r=Math.hypot(w/2,h/2); let points=[]; for(let i=0;i<10;i++){const angle=i*0.628318530718-1.5707963; const radius=i%2===0?r:r/2.5; points.push([cx+radius*Math.cos(angle), cy+radius*Math.sin(angle)]);} pctx.beginPath(); pctx.moveTo(points[0][0],points[0][1]); for(let i=1;i<points.length;i++) pctx.lineTo(points[i][0],points[i][1]); pctx.closePath(); pctx.stroke();}
+    if(['arrowup','arrowdown','arrowleft','arrowright'].includes(tool)){
+      const snapped = snapArrowEndpoints(tool, x0, y0, x1, y1);
+      drawArrow(pctx, snapped.x0, snapped.y0, snapped.x1, snapped.y1);
+    }
+    if(tool==='select' || tool==='crop'){
+      pctx.setLineDash([6,4]);
+      pctx.strokeStyle='#4FC3F7';
+      pctx.lineWidth=1;
+      const x0r = Math.round(Math.min(x0, x1));
+      const y0r = Math.round(Math.min(y0, y1));
+      const x1r = Math.round(Math.max(x0, x1));
+      const y1r = Math.round(Math.max(y0, y1));
+      const sw = Math.max(1, x1r - x0r);
+      const sh = Math.max(1, y1r - y0r);
+      pctx.strokeRect(x0r + 0.5, y0r + 0.5, sw - 1, sh - 1);
+    }
+    if((tool==='lasso' || tool==='gradbrush') && shapePoints.length > 0 && (tool!=='gradbrush' || gradientBrushState.phase==='sample')){
+      pctx.setLineDash([6,4]);
+      pctx.strokeStyle='#4FC3F7';
+      pctx.lineWidth=1;
+      pctx.beginPath();
+      pctx.moveTo(shapePoints[0][0], shapePoints[0][1]);
+      for(let i=1;i<shapePoints.length;i++){
+        pctx.lineTo(shapePoints[i][0], shapePoints[i][1]);
+      }
+      pctx.lineTo(pos.x, pos.y);
+      pctx.stroke();
+    }
+  }
+  redraw();
+});
+
+main.addEventListener('mouseup', e=>{
+  if(activeInsert && insertAction){
+    insertAction=null; insertHandle=null; insertStart={};
+    return;
+  }
+  if(drawing){
+    const pos=getPos(e);
+    const ctx=layers[activeLayer].ctx;
+    if(tool==='brush' || tool==='eraser' || (tool==='gradbrush' && gradientBrushState.phase==='draw')){
+      ctx.save();
+      ctx.globalCompositeOperation='source-over';
+      if(tool==='brush' || tool==='gradbrush') ctx.globalAlpha=brushOpacity;
+      ctx.drawImage(preview,0,0);
+      ctx.restore();
+    } else if(['line','rect','roundrect','circle','triangle','star','arrowup','arrowdown','arrowleft','arrowright'].includes(tool)){
+      const x0=startPos.x, y0=startPos.y, x1=pos.x, y1=pos.y;
+      const color=document.getElementById('color').value, size=document.getElementById('size').value;
+      ctx.lineWidth=size; ctx.strokeStyle=color;
+      const w=x1-x0, h=y1-y0;
+      if(tool==='line'){ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();}
+      if(tool==='rect'){ctx.strokeRect(x0,y0,w,h);}
+      if(tool==='roundrect'){ctx.beginPath(); const r=8; ctx.moveTo(x0+r,y0); ctx.lineTo(x1-r,y0); ctx.quadraticCurveTo(x1,y0,x1,y0+r); ctx.lineTo(x1,y1-r); ctx.quadraticCurveTo(x1,y1,x1-r,y1); ctx.lineTo(x0+r,y1); ctx.quadraticCurveTo(x0,y1,x0,y1-r); ctx.lineTo(x0,y0+r); ctx.quadraticCurveTo(x0,y0,x0+r,y0); ctx.stroke();}
+      if(tool==='circle'){const r=Math.hypot(w/2,h/2); ctx.beginPath(); ctx.arc(x0+w/2,y0+h/2,r,0,6.283185307); ctx.stroke();}
+      if(tool==='triangle'){ctx.beginPath(); ctx.moveTo(x0+w/2,y0); ctx.lineTo(x1,y1); ctx.lineTo(x0,y1); ctx.closePath(); ctx.stroke();}
+      if(tool==='star'){const cx=x0+w/2, cy=y0+h/2, r=Math.hypot(w/2,h/2); let points=[]; for(let i=0;i<10;i++){const angle=i*0.628318530718-1.5707963; const radius=i%2===0?r:r/2.5; points.push([cx+radius*Math.cos(angle), cy+radius*Math.sin(angle)]);} ctx.beginPath(); ctx.moveTo(points[0][0],points[0][1]); for(let i=1;i<points.length;i++) ctx.lineTo(points[i][0],points[i][1]); ctx.closePath(); ctx.stroke();}
+      if(['arrowup','arrowdown','arrowleft','arrowright'].includes(tool)){
+        ctx.fillStyle=document.getElementById('color').value;
+        const snapped = snapArrowEndpoints(tool, x0, y0, x1, y1);
+        drawArrow(ctx, snapped.x0, snapped.y0, snapped.x1, snapped.y1);
+      }
+    } else if(tool==='select'){
+      const x0=startPos.x, y0=startPos.y, x1=pos.x, y1=pos.y;
+      const x0r = Math.round(Math.min(x0,x1));
+      const y0r = Math.round(Math.min(y0,y1));
+      const x1r = Math.round(Math.max(x0,x1));
+      const y1r = Math.round(Math.max(y0,y1));
+      const w = Math.max(1, x1r - x0r);
+      const h = Math.max(1, y1r - y0r);
+      createSelectionFromActiveLayer(x0r, y0r, w, h);
+    } else if(tool==='lasso'){
+      if(shapePoints.length > 2){
+        createSelectionFromPolygon(shapePoints);
+      }
+      shapePoints=[];
+    } else if(tool==='gradbrush'){
+      if(gradientBrushState.phase==='sample'){
+        if(shapePoints.length > 2){
+          const info = extractLinearGradientFromPolygon(shapePoints);
+          if(info){
+            gradientBrushState = { phase: 'draw', info };
+          }
+        }
+        shapePoints=[];
+      }
+    } else if(tool==='crop'){
+      const x0=startPos.x, y0=startPos.y, x1=pos.x, y1=pos.y;
+      const sx = Math.round(Math.min(x0,x1));
+      const sy = Math.round(Math.min(y0,y1));
+      const w = Math.max(1, Math.round(Math.abs(x1 - x0)));
+      const h = Math.max(1, Math.round(Math.abs(y1 - y0)));
+      applyCrop(sx, sy, w, h);
+    }
+    drawing=false; startPos=null; preview=null; redraw();
+    if(tool !== 'select' && tool !== 'lasso' && !(tool==='gradbrush' && gradientBrushState.phase==='sample')){
+      saveState();
+    }
+    refreshLayers();
+  }
+});
+
+function applyFill(pos){
+  const ctx=layers[activeLayer].ctx;
+  const imgData=ctx.getImageData(0,0,main.width,main.height);
+  const targetColor=getPixel(imgData,pos.x,pos.y);
+  const fillColor=hexToRgb(document.getElementById('color').value);
+  floodFill(imgData,pos.x,pos.y,targetColor,fillColor);
+  ctx.putImageData(imgData,0,0);
+  refreshLayers();
+}
+function getPixel(imgData,x,y){
+  x=Math.floor(x); y=Math.floor(y);
+  if(x<0||y<0||x>=imgData.width||y>=imgData.height) return null;
+  const idx=(y*imgData.width+x)*4;
+  return [imgData.data[idx],imgData.data[idx+1],imgData.data[idx+2],imgData.data[idx+3]];
+}
+function setPixel(imgData,x,y,color){
+  x=Math.floor(x); y=Math.floor(y);
+  if(x<0||y<0||x>=imgData.width||y>=imgData.height) return;
+  const idx=(y*imgData.width+x)*4;
+  imgData.data[idx]=color[0]; imgData.data[idx+1]=color[1]; imgData.data[idx+2]=color[2]; imgData.data[idx+3]=255;
+}
+function colorsEqual(a,b){if(!a||!b) return false; return a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]&&a[3]===b[3];}
+function floodFill(imgData,x,y,targetColor,fillColor){
+  if(colorsEqual(targetColor,fillColor)) return;
+  const w=imgData.width, h=imgData.height;
+  x=Math.floor(x); y=Math.floor(y);
+  if(x<0||y<0||x>=w||y>=h) return;
+  const visited=new Set();
+  const stack=[[x,y]];
+  while(stack.length){
+    const [cx,cy]=stack.pop();
+    if(cx<0||cy<0||cx>=w||cy>=h) continue;
+    const key=cy*w+cx;
+    if(visited.has(key)) continue;
+    visited.add(key);
+    const c=getPixel(imgData,cx,cy);
+    if(colorsEqual(c,targetColor)){
+      setPixel(imgData,cx,cy,fillColor);
+      stack.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
+    }
+  }
+}
+function hexToRgb(hex){const m=hex.replace('#','');return [parseInt(m.substring(0,2),16),parseInt(m.substring(2,4),16),parseInt(m.substring(4,6),16)];}
+function applyColorPicker(pos){const ctx=layers[activeLayer].ctx; const pixel=ctx.getImageData(pos.x,pos.y,1,1).data; document.getElementById('color').value=`#${((1<<24)+(pixel[0]<<16)+(pixel[1]<<8)+pixel[2]).toString(16).slice(1)}`;}
+
+main.addEventListener('contextmenu', e=>{
+  if(!activeInsert){
+    return;
+  }
+  e.preventDefault();
+  closeAllContextMenus();
+
+  const menu = document.createElement('div');
+  menu.className = 'dropdown layer-menu';
+  menu.style.display = 'block';
+  menu.style.position = 'fixed';
+  const currentOpacity = (activeInsert.opacity !== undefined) ? activeInsert.opacity : 1;
+  const opacityPercent = Math.round(currentOpacity * 100);
+  menu.innerHTML = `
+    <div onclick=\"scaleCanvasToSelection()\">Scale canvas to selected area</div>
+    <div onclick=\"scaleSelectionToCanvas()\">Scale selected area to canvas</div>
+    <div style=\"padding:11px 17px; pointer-events:none;\">
+      <div style=\"font-size:14.4px; color:#cfd2da; margin-bottom:5px;\">Transparency: <span id=\"selectionOpacityValue\">${opacityPercent}%</span></div>
+      <input type=\"range\" id=\"selectionOpacitySlider\" min=\"0\" max=\"100\" value=\"${opacityPercent}\" 
+        style=\"width:100%; pointer-events:auto;\" 
+        oninput=\"updateSelectionOpacity(this.value)\" />
+    </div>
+  `;
+  menu.dataset.contextMenu = 'true';
+  document.body.appendChild(menu);
+
+  menu.style.left = e.clientX + 'px';
+  menu.style.top = e.clientY + 'px';
+});
+
+function updateSelectionOpacity(value){
+  if(!activeInsert) return;
+  activeInsert.opacity = value / 100;
+  const valueSpan = document.getElementById('selectionOpacityValue');
+  if(valueSpan) valueSpan.textContent = value + '%';
+  redraw();
+}
+
+function scaleCanvasToSelection(){
+  if(!activeInsert) return;
+  closeAllContextMenus();
+
+  const newWidth = Math.round(activeInsert.w);
+  const newHeight = Math.round(activeInsert.h);
+
+  if(newWidth < 1 || newHeight < 1 || newWidth > 10000 || newHeight > 10000){
+    alert('Invalid dimensions');
+    return;
+  }
+
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = activeInsert.w;
+  tempCanvas.height = activeInsert.h;
+  const tempCtx = tempCanvas.getContext('2d');
+  tempCtx.save();
+  tempCtx.translate(activeInsert.w/2, activeInsert.h/2);
+  tempCtx.rotate(activeInsert.rotation || 0);
+  tempCtx.drawImage(activeInsert.img, -activeInsert.w/2, -activeInsert.h/2, activeInsert.w, activeInsert.h);
+  tempCtx.restore();
+
+  main.width = newWidth;
+  main.height = newHeight;
+
+  layers.forEach(l=>{
+    l.canvas.width = newWidth;
+    l.canvas.height = newHeight;
+    l.ctx.clearRect(0, 0, newWidth, newHeight);
+  });
+
+  layers[activeLayer].ctx.drawImage(tempCanvas, 0, 0);
+
+  activeInsert = null;
+
+  updateCanvasMeta();
+  redraw();
+  applyCanvasScale();
+  saveState();
+}
+
+function scaleSelectionToCanvas(){
+  if(!activeInsert) return;
+  closeAllContextMenus();
+
+  activeInsert.w = main.width;
+  activeInsert.h = main.height;
+  activeInsert.cx = main.width / 2;
+  activeInsert.cy = main.height / 2;
+  activeInsert.rotation = 0;
+
+  bakeActiveInsert();
+  redraw();
+}
+
+function getPos(e){const rect=main.getBoundingClientRect(); const applied=getAppliedScale(); return {x:(e.clientX-rect.left)/applied, y:(e.clientY-rect.top)/applied};}
+
+function updateCoords(pos){
+  if(!coordsEl) return;
+  const x=Math.floor(pos.x);
+  const y=Math.floor(pos.y);
+  coordsEl.textContent = x + ' , ' + y;
+  coordsEl.style.display = 'block';
+}
+
+function hideCoords(){
+  if(!coordsEl) return;
+  coordsEl.style.display = 'none';
+  coordsEl.textContent = '';
+}
+
+function getAxisTickStep(applied){
+  const steps=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000];
+  const minPx=55;
+  for(const s of steps){
+    if(s*applied >= minPx) return s;
+  }
+  return steps[steps.length-1];
+}
+
+function ensureAxisCanvases(){
+  if(!xAxis || !yAxis) return;
+  const applied=getAppliedScale();
+  const dpr=window.devicePixelRatio||1;
+  const cssW=Math.max(1, main.width * applied);
+  const cssH=Math.max(1, main.height * applied);
+
+  xAxis.style.width = cssW + 'px';
+  xAxis.style.height = AXIS_X_H + 'px';
+  xAxis.width = Math.max(1, Math.round(cssW * dpr));
+  xAxis.height = Math.max(1, Math.round(AXIS_X_H * dpr));
+
+  yAxis.style.width = AXIS_Y_W + 'px';
+  yAxis.style.height = cssH + 'px';
+  yAxis.width = Math.max(1, Math.round(AXIS_Y_W * dpr));
+  yAxis.height = Math.max(1, Math.round(cssH * dpr));
+
+  updateAxisPositions();
+}
+
+function updateAxisPositions(){
+  if(!xAxis || !yAxis || !main) return;
+  const canvasRect = main.getBoundingClientRect();
+  const applied = getAppliedScale();
+
+  yAxis.style.top = canvasRect.top + 'px';
+  yAxis.style.bottom = 'auto';
+  yAxis.style.height = (main.height * applied) + 'px';
+
+  xAxis.style.left = canvasRect.left + 'px';
+  xAxis.style.right = 'auto';
+  xAxis.style.top = 'auto';
+  xAxis.style.bottom = '24px';
+  xAxis.style.width = (main.width * applied) + 'px';
+}
+
+function renderAxisBases(){
+  if(!xAxis || !yAxis) return;
+  ensureAxisCanvases();
+
+  const applied=getAppliedScale();
+  const dpr=window.devicePixelRatio||1;
+  const key=`${main.width}x${main.height}@${applied.toFixed(6)}@${dpr}`;
+  if(axisBaseKey===key && axisBaseX && axisBaseY) return;
+  axisBaseKey=key;
+
+  axisBaseX = document.createElement('canvas');
+  axisBaseX.width = xAxis.width;
+  axisBaseX.height = xAxis.height;
+  axisBaseY = document.createElement('canvas');
+  axisBaseY.width = yAxis.width;
+  axisBaseY.height = yAxis.height;
+
+  const step=getAxisTickStep(applied);
+  const majorEvery=2;
+
+  {
+    const ctx=axisBaseX.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,axisBaseX.width/dpr, axisBaseX.height/dpr);
+    ctx.font='12px Segoe UI, system-ui';
+    ctx.textBaseline='top';
+    ctx.fillStyle='rgba(255,255,255,0.8)';
+    ctx.strokeStyle='rgba(255,255,255,0.25)';
+    const h=AXIS_X_H;
+    let i=0;
+    for(let x=0; x<=main.width; x+=step){
+      const px = x * applied;
+      const isMajor = (i % majorEvery) === 0;
+      const tick = isMajor ? 10 : 6;
+      ctx.beginPath();
+      ctx.moveTo(Math.floor(px)+0.5, h);
+      ctx.lineTo(Math.floor(px)+0.5, h - tick);
+      ctx.stroke();
+      if(isMajor){
+        if(x === 0){
+          ctx.textAlign='left';
+          ctx.fillText(String(x), px + 2, 2);
+        } else {
+          ctx.textAlign='center';
+          ctx.fillText(String(x), px, 2);
+        }
+      }
+      i++;
+    }
+  }
+
+  {
+    const ctx=axisBaseY.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,axisBaseY.width/dpr, axisBaseY.height/dpr);
+    ctx.font='12px Segoe UI, system-ui';
+    ctx.textAlign='left';
+    ctx.fillStyle='rgba(255,255,255,0.8)';
+    ctx.strokeStyle='rgba(255,255,255,0.25)';
+    const w=AXIS_Y_W;
+    let i=0;
+    for(let y=0; y<=main.height; y+=step){
+      const py = y * applied;
+      const isMajor = (i % majorEvery) === 0;
+      const tick = isMajor ? 10 : 6;
+      ctx.beginPath();
+      ctx.moveTo(0, Math.floor(py)+0.5);
+      ctx.lineTo(tick, Math.floor(py)+0.5);
+      ctx.stroke();
+      if(isMajor){
+        if(y === 0){
+          ctx.textBaseline='top';
+          ctx.fillText(String(y), 12, py + 2);
+        } else {
+          ctx.textBaseline='middle';
+          ctx.fillText(String(y), 12, py);
+        }
+      }
+      i++;
+    }
+  }
+
+  const ctxX=xAxis.getContext('2d');
+  const ctxY=yAxis.getContext('2d');
+  ctxX.setTransform(1,0,0,1,0,0);
+  ctxY.setTransform(1,0,0,1,0,0);
+  ctxX.clearRect(0,0,xAxis.width,xAxis.height);
+  ctxY.clearRect(0,0,yAxis.width,yAxis.height);
+  ctxX.drawImage(axisBaseX,0,0);
+  ctxY.drawImage(axisBaseY,0,0);
+}
+
+function paintAxisMarkerNow(pos){
+  if(!xAxis || !yAxis || !axisBaseX || !axisBaseY) return;
+  const applied=getAppliedScale();
+  const dpr=window.devicePixelRatio||1;
+  const ctxX=xAxis.getContext('2d');
+  const ctxY=yAxis.getContext('2d');
+  ctxX.setTransform(1,0,0,1,0,0);
+  ctxY.setTransform(1,0,0,1,0,0);
+  ctxX.clearRect(0,0,xAxis.width,xAxis.height);
+  ctxY.clearRect(0,0,yAxis.width,yAxis.height);
+  ctxX.drawImage(axisBaseX,0,0);
+  ctxY.drawImage(axisBaseY,0,0);
+
+  if(!axisPointerInside) return;
+  const xCss = pos.x * applied;
+  const yCss = pos.y * applied;
+  const x = Math.floor(xCss * dpr) + 0.5;
+  const y = Math.floor(yCss * dpr) + 0.5;
+
+  ctxX.save();
+  ctxX.strokeStyle='rgba(79, 195, 247, 0.9)';
+  ctxX.lineWidth=1;
+  ctxX.beginPath();
+  ctxX.moveTo(x, 0);
+  ctxX.lineTo(x, xAxis.height);
+  ctxX.stroke();
+  ctxX.restore();
+
+  ctxY.save();
+  ctxY.strokeStyle='rgba(79, 195, 247, 0.9)';
+  ctxY.lineWidth=1;
+  ctxY.beginPath();
+  ctxY.moveTo(0, y);
+  ctxY.lineTo(yAxis.width, y);
+  ctxY.stroke();
+  ctxY.restore();
+}
+
+function scheduleAxisMarker(pos){
+  pendingAxisPos = pos;
+  axisPointerInside = true;
+  if(axisRaf) return;
+  axisRaf = requestAnimationFrame(()=>{
+    axisRaf = 0;
+    if(!pendingAxisPos) return;
+    renderAxisBases();
+    paintAxisMarkerNow(pendingAxisPos);
+  });
+}
+
+function hideAxisMarker(){
+  axisPointerInside = false;
+  pendingAxisPos = null;
+  if(axisRaf){
+    cancelAnimationFrame(axisRaf);
+    axisRaf = 0;
+  }
+  if(axisBaseX && axisBaseY && xAxis && yAxis){
+    const ctxX=xAxis.getContext('2d');
+    const ctxY=yAxis.getContext('2d');
+    ctxX.setTransform(1,0,0,1,0,0);
+    ctxY.setTransform(1,0,0,1,0,0);
+    ctxX.clearRect(0,0,xAxis.width,xAxis.height);
+    ctxY.clearRect(0,0,yAxis.width,yAxis.height);
+    ctxX.drawImage(axisBaseX,0,0);
+    ctxY.drawImage(axisBaseY,0,0);
+  }
+}
+
+window.addEventListener('keydown', e=>{if(e.ctrlKey){if(e.key==='z'){e.preventDefault(); undo();} if(e.key==='y'){e.preventDefault(); redo();}}});
+
+window.addEventListener('keydown', e=>{
+  if(e.key==='Delete' && activeInsert){
+    e.preventDefault();
+    activeInsert=null; insertAction=null; insertHandle=null; insertStart={};
+    closeAllContextMenus();
+    redraw(); saveState(); updateSelectionButtons();
+  }
+  if(e.ctrlKey && e.key.toLowerCase()==='c' && activeInsert){
+    e.preventDefault(); copyActiveInsert();
+  }
+});
+window.addEventListener('resize', updateCanvasScrollbars);
+window.addEventListener('resize', updateCanvasWrapBackgroundCenter);
+window.addEventListener('resize', updateUiScale);
+window.addEventListener('wheel', handleCtrlWheelZoom, {passive:false});
+canvasWrap.addEventListener('scroll', updateCanvasWrapBackgroundCenter, {passive:true});
+updateCanvasWrapBackgroundCenter();
+
+canvasWrap.addEventListener('click', e=>{
+  if(e.target !== main && !main.contains(e.target) && activeInsert){
+    bakeActiveInsert();
+    redraw();
+  }
+});
+document.addEventListener('paste', e=>{
+  const items = e.clipboardData?.items;
+  if(!items || !items.length){
+    if(copiedInsert){
+      e.preventDefault();
+      pasteCopiedInsert();
+    }
+    return;
+  }
+
+  let foundImage = false;
+  for(const it of items){
+    if(it.type && it.type.startsWith('image/')){
+      foundImage = true;
+      const file = it.getAsFile();
+      if(!file) continue;
+      const img = new Image();
+      img.onload = ()=>{
+        if(activeInsert){
+          bakeActiveInsert();
+        }
+        ensureCanvasFitsImage(img);
+        activeInsert = { img, cx: main.width/2, cy: main.height/2, w: img.width, h: img.height, rotation: 0, opacity: 1 };
+        insertAction=null; insertHandle=null; insertStart={};
+        updateSelectionButtons();
+        redraw();
+      };
+      img.src = URL.createObjectURL(file);
+      e.preventDefault();
+      break;
+    }
+  }
+
+  if(!foundImage && copiedInsert){
+    e.preventDefault();
+    pasteCopiedInsert();
+  }
+});
+
+updateGridSnapButton();
+
+function drawActiveInsert(ctx){
+  const sel = activeInsert; if(!sel) return;
+  const handleSize = 8; const rotateOffset = 28;
+  ctx.save();
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality='high';
+  const cx = Math.round(sel.cx);
+  const cy = Math.round(sel.cy);
+  ctx.translate(cx, cy);
+  ctx.rotate(sel.rotation);
+  const opacity = (sel.opacity !== undefined) ? sel.opacity : 1;
+  ctx.globalAlpha = opacity;
+  const w = Math.round(sel.w);
+  const h = Math.round(sel.h);
+  ctx.drawImage(sel.img, -w/2, -h/2, w, h);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#4FC3F7';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(-w/2 + 0.5, -h/2 + 0.5, w - 1, h - 1);
+  ctx.fillStyle = '#4FC3F7';
+  const pts = getHandlePoints(sel, rotateOffset);
+  for(const p of pts.handles){ ctx.fillRect(p.x - handleSize/2, p.y - handleSize/2, handleSize, handleSize); }
+  ctx.beginPath();
+  ctx.moveTo(0, -sel.h/2);
+  ctx.lineTo(0, -sel.h/2 - rotateOffset);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, -sel.h/2 - rotateOffset, 7, 0, 6.283185307);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function getHandlePoints(sel, rotateOffset){
+  const w2=sel.w/2, h2=sel.h/2;
+  const handles=[
+    {name:'nw', x:-w2, y:-h2}, {name:'n', x:0, y:-h2}, {name:'ne', x:w2, y:-h2},
+    {name:'e', x:w2, y:0}, {name:'se', x:w2, y:h2}, {name:'s', x:0, y:h2},
+    {name:'sw', x:-w2, y:h2}, {name:'w', x:-w2, y:0}
+  ];
+  const rotHandle = {x:0, y:-h2 - rotateOffset};
+  return {handles, rotHandle};
+}
+
+function hitTestActiveInsert(px, py){
+  const sel=activeInsert; if(!sel) return {type:'none'};
+  const rotateOffset=28; const handleHit=10; const rotHit=10;
+  const dx=px - sel.cx, dy=py - sel.cy;
+  const cos=Math.cos(-sel.rotation), sin=Math.sin(-sel.rotation);
+  const lx=dx*cos - dy*sin, ly=dx*sin + dy*cos;
+
+  const rhY = -sel.h/2 - rotateOffset;
+  const dist = Math.hypot(lx - 0, ly - rhY);
+  if(dist <= rotHit) return {type:'rotate'};
+  const w2=sel.w/2, h2=sel.h/2;
+  const handles=[
+    {name:'nw', x:-w2, y:-h2}, {name:'n', x:0, y:-h2}, {name:'ne', x:w2, y:-h2},
+    {name:'e', x:w2, y:0}, {name:'se', x:w2, y:h2}, {name:'s', x:0, y:h2},
+    {name:'sw', x:-w2, y:h2}, {name:'w', x:-w2, y:0}
+  ];
+  for(const h of handles){ if(Math.abs(lx - h.x) <= handleHit && Math.abs(ly - h.y) <= handleHit) return {type:'handle', handle:h.name}; }
+  if(lx>=-w2 && lx<=w2 && ly>=-h2 && ly<=h2) return {type:'inside'};
+  return {type:'none'};
+}
+
+function applyResizeFromHandle(px, py){
+  const sel0 = insertStart.sel; // snapshot at start of resize
+  const sel = activeInsert;
+
+  const dx=px - sel0.cx, dy=py - sel0.cy;
+  const cos=Math.cos(-sel0.rotation), sin=Math.sin(-sel0.rotation);
+  const lx=dx*cos - dy*sin, ly=dx*sin + dy*cos;
+  const minSize=10;
+  let left=-sel0.w/2, right=sel0.w/2, top=-sel0.h/2, bottom=sel0.h/2;
+  switch(insertHandle){
+    case 'n': top = Math.min(ly, bottom - minSize); break;
+    case 's': bottom = Math.max(ly, top + minSize); break;
+    case 'w': left = Math.min(lx, right - minSize); break;
+    case 'e': right = Math.max(lx, left + minSize); break;
+    case 'nw': top = Math.min(ly, bottom - minSize); left = Math.min(lx, right - minSize); break;
+    case 'ne': top = Math.min(ly, bottom - minSize); right = Math.max(lx, left + minSize); break;
+    case 'sw': bottom = Math.max(ly, top + minSize); left = Math.min(lx, right - minSize); break;
+    case 'se': bottom = Math.max(ly, top + minSize); right = Math.max(lx, left + minSize); break;
+  }
+  const newW = right - left; const newH = bottom - top;
+  const cxLocal = (left + right)/2; const cyLocal = (top + bottom)/2;
+  const cosR=Math.cos(sel0.rotation), sinR=Math.sin(sel0.rotation);
+  sel.cx = sel0.cx + (cxLocal * cosR - cyLocal * sinR);
+  sel.cy = sel0.cy + (cxLocal * sinR + cyLocal * cosR);
+  sel.w = newW; sel.h = newH; sel.rotation = sel0.rotation;
+}
+
+function bakeActiveInsert(options={}){
+  const {save=true} = options;
+  if(!activeInsert) return;
+  const sel = activeInsert; const ctx = layers[activeLayer].ctx;
+  ctx.save();
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality='high';
+  const cx = Math.round(sel.cx);
+  const cy = Math.round(sel.cy);
+  const w = Math.round(sel.w);
+  const h = Math.round(sel.h);
+  ctx.translate(cx, cy);
+  ctx.rotate(sel.rotation);
+  ctx.drawImage(sel.img, -w/2, -h/2, w, h);
+  ctx.restore();
+  activeInsert=null; insertAction=null; insertHandle=null; insertStart={};
+  closeAllContextMenus();
+  if(save){
+    saveState();
+    refreshLayers();
+  }
+  updateSelectionButtons();
+}
+
+function notifyNeedSelection(){
+  alert('You need to select an area first.');
+}
+
+function cropToSelection(){
+  if(!activeInsert){
+    notifyNeedSelection();
+    return;
+  }
+  const bb = computeActiveInsertBBox(activeInsert);
+  const sx = Math.max(0, Math.floor(bb.minX));
+  const sy = Math.max(0, Math.floor(bb.minY));
+  const ex = Math.min(main.width, Math.ceil(bb.maxX));
+  const ey = Math.min(main.height, Math.ceil(bb.maxY));
+  const w = Math.max(1, ex - sx);
+  const h = Math.max(1, ey - sy);
+
+  bakeActiveInsert({save:false});
+  refreshLayers();
+  redraw();
+
+  applyCrop(sx, sy, w, h);
+  saveState();
+}
+
+function createSelectionFromPolygon(points){
+  if(!points || points.length < 3) return;
+
+  let minX = points[0][0], maxX = points[0][0];
+  let minY = points[0][1], maxY = points[0][1];
+  points.forEach(p=>{
+    minX = Math.min(minX, p[0]);
+    maxX = Math.max(maxX, p[0]);
+    minY = Math.min(minY, p[1]);
+    maxY = Math.max(maxY, p[1]);
+  });
+
+  const sx = Math.max(0, Math.floor(minX));
+  const sy = Math.max(0, Math.floor(minY));
+  const w = Math.max(1, Math.ceil(maxX) - sx);
+  const h = Math.max(1, Math.ceil(maxY) - sy);
+
+  const maskCanvas = document.createElement('canvas');
+  maskCanvas.width = w;
+  maskCanvas.height = h;
+  const mctx = maskCanvas.getContext('2d', { willReadFrequently: true });
+
+  mctx.fillStyle = 'black';
+  mctx.fillRect(0, 0, w, h);
+  mctx.fillStyle = 'white';
+  mctx.beginPath();
+  mctx.moveTo(points[0][0] - sx, points[0][1] - sy);
+  for(let i=1; i<points.length; i++){
+    mctx.lineTo(points[i][0] - sx, points[i][1] - sy);
+  }
+  mctx.closePath();
+  mctx.fill();
+
+
+  const off = document.createElement('canvas');
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext('2d');
+  octx.imageSmoothingEnabled = false;
+
+  const layerCanvas = layers[activeLayer]?.canvas;
+  if(!layerCanvas || layerCanvas.width === 0 || layerCanvas.height === 0){
+    return;
+  }
+
+  const layerCtx = layers[activeLayer].ctx;
+  const region = layerCtx.getImageData(sx, sy, w, h);
+
+  const maskData = mctx.getImageData(0, 0, w, h);
+  const rd = region.data, md = maskData.data;
+  for(let i=0;i<rd.length;i+=4){
+    if(md[i] < 128){ rd[i+3] = 0; }
+  }
+  octx.putImageData(region, 0, 0);
+
+  const ctx = layers[activeLayer].ctx;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for(let i=1;i<points.length;i++){
+    ctx.lineTo(points[i][0], points[i][1]);
+  }
+  ctx.closePath();
+  ctx.clip();
+  ctx.clearRect(sx, sy, w, h);
+  ctx.restore();
+
+  activeInsert = { img: off, cx: sx + w/2, cy: sy + h/2, w, h, rotation: 0, opacity: 1 };
+  insertAction = null;
+  insertHandle = null;
+  insertStart = {};
+  updateSelectionButtons();
+  redraw();
+}
+
+function createSelectionFromActiveLayer(sx, sy, w, h){
+  if(w<=0 || h<=0) return;
+  const off=document.createElement('canvas'); off.width=w; off.height=h;
+  const octx=off.getContext('2d'); octx.imageSmoothingEnabled=false;
+  octx.clearRect(0,0,w,h);
+  octx.drawImage(layers[activeLayer].canvas, sx, sy, w, h, 0, 0, w, h);
+  const ctx=layers[activeLayer].ctx;
+  ctx.clearRect(sx, sy, w, h);
+  activeInsert = { img: off, cx: sx + w/2, cy: sy + h/2, w, h, rotation: 0, opacity: 1 };
+  insertAction=null; insertHandle=null; insertStart={};
+  updateSelectionButtons();
+}
+
+function applyCrop(sx, sy, w, h){
+  if(w<=0 || h<=0) return;
+  layers = layers.map(l=>{
+    const nc=document.createElement('canvas');
+    nc.width=w;
+    nc.height=h;
+    const nctx=nc.getContext('2d');
+    nctx.imageSmoothingEnabled=false;
+    nctx.drawImage(l.canvas, sx, sy, w, h, 0, 0, w, h);
+    return {canvas:nc, ctx:nctx, visible:l.visible};
+  });
+  main.width=w;
+  main.height=h;
+  updateCanvasMeta();
+  redraw();
+  applyCanvasScale();
+  updateCanvasScrollbars();
+}
+
+function copyActiveInsert(){
+  const sel=activeInsert;
+  if(!sel){ notifyNeedSelection(); return; }
+  const w=Math.round(sel.w), h=Math.round(sel.h);
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const cctx=c.getContext('2d'); cctx.imageSmoothingEnabled=false;
+  cctx.translate(w/2, h/2);
+  cctx.rotate(sel.rotation);
+  cctx.drawImage(sel.img, -w/2, -h/2, w, h);
+  copiedInsert = { canvas: c, w, h };
+
+  bakeActiveInsert();
+
+  if(navigator.clipboard && window.ClipboardItem){
+    c.toBlob(async (blob)=>{
+      if(!blob) return;
+      try{
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      }catch{}
+    });
+  }
+}
+
+function pasteCopiedInsert(){
+  const buf=copiedInsert; if(!buf) return;
+
+  if(activeInsert){
+    bakeActiveInsert();
+  }
+
+  const pasteLayer = activeLayer;
+  activeInsert = { img: buf.canvas, cx: main.width/2, cy: main.height/2, w: buf.w, h: buf.h, rotation: 0, opacity: 1 };
+  insertAction=null; insertHandle=null; insertStart={};
+  ensureCanvasFitsActiveInsert();
+  updateSelectionButtons();
+  redraw();
+}
+
+function newFile(){
+  if(history.length > 0 && !confirm('Create a new file? Any unsaved changes will be lost.')) return;
+  layers = [];
+  activeLayer = 0;
+  addLayer();
+  main.width = 1920;
+  main.height = 1080;
+  updateCanvasMeta();
+  applyCanvasScale();
+  updateCanvasScrollbars();
+  redraw();
+  saveState();
+}
+
+function openFile(){
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+
+    if(history.length > 0 && !confirm('Open this file? Any unsaved changes will be lost.')) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+
+        main.width = img.width;
+        main.height = img.height;
+
+
+        layers = [];
+        activeLayer = 0;
+        const layer = createLayer('Background');
+        layer.ctx.drawImage(img, 0, 0);
+        layers.push(layer);
+
+        updateCanvasMeta();
+        applyCanvasScale();
+        updateCanvasScrollbars();
+        redraw();
+        refreshLayers();
+        saveState();
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
+}
+
+function importToCanvas(){
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+
+        const layer = createLayer(file.name.replace(/\.[^/.]+$/, ''));
+
+
+        if(img.width > main.width || img.height > main.height){
+
+          const scale = Math.min(main.width / img.width, main.height / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          const x = (main.width - w) / 2;
+          const y = (main.height - h) / 2;
+          layer.ctx.drawImage(img, x, y, w, h);
+        } else {
+
+          const x = (main.width - img.width) / 2;
+          const y = (main.height - img.height) / 2;
+          layer.ctx.drawImage(img, x, y);
+        }
+
+        layers.push(layer);
+        activeLayer = layers.length - 1;
+
+        redraw();
+        refreshLayers();
+        saveState();
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
+}
+
+function saveImage(){
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Save Image</h3>
+    <div style="margin-bottom:16px">
+      <label style="display:block;margin-bottom:4px;font-size:13px;color:#cfd2da">Filename</label>
+      <input type="text" id="saveFilename" value="painting" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:4px;background:var(--panel2);color:var(--text)">
+    </div>
+    <div style="margin-bottom:16px">
+      <label style="display:block;margin-bottom:4px;font-size:13px;color:#cfd2da">Format</label>
+      <select id="saveFormat" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:4px;background:var(--panel2);color:var(--text)">
+        <option value="image/png">PNG</option>
+        <option value="image/jpeg">JPEG</option>
+        <option value="image/webp">WebP</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button style="flex:1;background:var(--accent);border:none;color:var(--text);padding:8px 16px;border-radius:4px;cursor:pointer;font-weight:500" onclick="applySaveImage(this.closest('.modal'))">Save</button>
+      <button style="padding:8px 16px;border-radius:4px;cursor:pointer" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
+    </div>
+  `;
+
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+  document.getElementById('saveFilename').focus();
+  document.getElementById('saveFilename').select();
+}
+
+function applySaveImage(modal){
+  const filename = document.getElementById('saveFilename').value || 'painting';
+  const format = document.getElementById('saveFormat').value;
+  const extension = format.split('/')[1];
+
+
+  if(backgroundMode === 'transparent' && format === 'image/jpeg'){
+    if(!confirm('Warning: JPEG does not support transparency. The transparent areas will be converted to black. Continue?')){
+      return;
+    }
+  }
+
+  modal.closest('.modal-backdrop').remove();
+
+  const link = document.createElement('a');
+  link.href = main.toDataURL(format);
+  link.download = filename + '.' + extension;
+  link.click();
+}
+
+function changeResolution(){
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Set Resolution</h3>
+    <div style="margin-bottom:16px">
+      <div style="display:flex;gap:16px;margin-bottom:8px">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="radio" name="unit" value="pixels" checked style="cursor:pointer">
+          <span>Pixels</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="radio" name="unit" value="percent" style="cursor:pointer">
+          <span>Percentage</span>
+        </label>
+      </div>
+    </div>
+    <div style="margin-bottom:16px">
+      <label style="display:block;margin-bottom:4px;font-size:13px;color:#cfd2da">Horizontal</label>
+      <input type="number" id="resWidth" value="${main.width}" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:4px;background:var(--panel2);color:var(--text)">
+    </div>
+    <div style="margin-bottom:16px">
+      <label style="display:block;margin-bottom:4px;font-size:13px;color:#cfd2da">Vertical</label>
+      <input type="number" id="resHeight" value="${main.height}" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:4px;background:var(--panel2);color:var(--text)">
+    </div>
+    <div class="modal-footer">
+      <button style="flex:1;background:var(--accent);border:none;color:var(--text);padding:8px 16px;border-radius:4px;cursor:pointer;font-weight:500" onclick="applyResolution(this.closest('.modal'))">OK</button>
+      <button style="padding:8px 16px;border-radius:4px;cursor:pointer" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
+    </div>
+  `;
+
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+  document.getElementById('resWidth').focus();
+}
+
+function openRenameLayerDialog(index){
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  const currentName = layers[index].name || `Layer ${index+1}`;
+  modal.innerHTML = `
+    <h3>Rename Layer</h3>
+    <div style="margin-bottom:16px">
+      <label style="display:block;margin-bottom:4px;font-size:13px;color:#cfd2da">Layer name</label>
+      <input type="text" id="layerNameInput" value="${currentName}" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:4px;background:var(--panel2);color:var(--text)">
+    </div>
+    <div class="modal-footer">
+      <button style="flex:1;background:var(--accent);border:none;color:var(--text);padding:8px 16px;border-radius:4px;cursor:pointer;font-weight:500" onclick="applyRenameLayer(${index}, this.closest('.modal'))">OK</button>
+      <button style="padding:8px 16px;border-radius:4px;cursor:pointer" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
+    </div>
+  `;
+
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+  const input = document.getElementById('layerNameInput');
+  input.focus();
+  input.select();
+}
+
+function applyResolution(modal){
+  const w = Math.max(1, parseInt(document.getElementById('resWidth').value, 10));
+  const h = Math.max(1, parseInt(document.getElementById('resHeight').value, 10));
+  modal.closest('.modal-backdrop').remove();
+  resizeCanvas(w, h);
+}
+
+function applyRenameLayer(index, modal){
+  const newName = document.getElementById('layerNameInput').value.trim();
+  modal.closest('.modal-backdrop').remove();
+  if(newName){
+    layers[index].name = newName;
+    refreshLayers();
+    if(index === activeLayer){
+      updateCanvasMeta();
+    }
+    saveState();
+  }
+}
+
+function zoomIn(){scale*=1.2;updateZoomInfo(); applyCanvasScale();}
+function zoomOut(){scale*=0.8;updateZoomInfo(); applyCanvasScale();}
+function resetZoom(){scale=1;updateZoomInfo(); applyCanvasScale();}
+
+function toggleAxes(){
+  axisVisible=!axisVisible;
+  if(xAxis) xAxis.style.display = axisVisible ? 'block' : 'none';
+  if(yAxis) yAxis.style.display = axisVisible ? 'block' : 'none';
+}
+
+
+function initColorPalette(){
+  const palette = document.getElementById('colorPalette');
+
+
+  const customPicker = document.createElement('div');
+  customPicker.className = 'custom-color-picker';
+  customPicker.innerHTML = '<input type="color" id="color" value="#000000">';
+  palette.appendChild(customPicker);
+
+  const colors = [
+
+    '#000000', '#ffffff', '#ff0000', '#00ff00', '#0000ff', '#ffff00', '#00ffff', '#ff00ff', '#c0c0c0',
+
+    '#808080', '#800000', '#008000', '#000080', '#808000', '#800080', '#008080', '#ff8000', '#ff80c0', '#c0ffc0'
+  ];
+
+  colors.forEach(color => {
+    const swatch = document.createElement('div');
+    swatch.className = 'color-swatch';
+    swatch.style.backgroundColor = color;
+    swatch.onclick = () => selectColor(color, swatch);
+    palette.appendChild(swatch);
+  });
+}
+
+function selectColor(color, swatchElement){
+  document.getElementById('color').value = color;
+  const swatches=document.querySelectorAll('.color-swatch'), pickers=document.querySelectorAll('.custom-color-picker');
+  swatches.forEach(s => s.classList.remove('active'));
+  pickers.forEach(c => c.classList.remove('active'));
+  if(swatchElement) swatchElement.classList.add('active');
+  updateBrushPreview();
+}
+
+
+
+function applyBackgroundAppearance(){
+  if(backgroundMode==='white'){
+    main.classList.remove('transparent-bg');
+  } else {
+    main.classList.add('transparent-bg');
+  }
+}
+function toggleBackground(){
+  backgroundMode = (backgroundMode==='white') ? 'transparent' : 'white';
+  applyBackgroundAppearance();
+  redraw();
+  refreshLayers(); // Update layer previews to reflect background change
+  const btn=document.getElementById('btnBgToggle');
+  if(btn){
+    btn.classList.toggle('active', backgroundMode==='transparent');
+    btn.title = backgroundMode==='transparent' ? 'Transparent Background' : 'Normal Background';
+  }
+}
+
+function removeBackground(){
+
+  if(activeInsert){
+    removeBackgroundFromSelection();
+  } else {
+
+    removeBackgroundFromLayer();
+  }
+}
+
+function removeBackgroundFromSelection(){
+  if(!activeInsert) return;
+
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = activeInsert.img.width;
+  tempCanvas.height = activeInsert.img.height;
+  const tempCtx = tempCanvas.getContext('2d');
+  tempCtx.drawImage(activeInsert.img, 0, 0);
+
+  const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+  removeBackgroundFromImageData(imageData, tempCanvas.width, tempCanvas.height);
+  tempCtx.putImageData(imageData, 0, 0);
+
+  activeInsert.img = tempCanvas;
+  redraw();
+}
+
+function removeBackgroundFromLayer(){
+  const layer = layers[activeLayer];
+  const imageData = layer.ctx.getImageData(0, 0, layer.canvas.width, layer.canvas.height);
+  removeBackgroundFromImageData(imageData, layer.canvas.width, layer.canvas.height);
+  layer.ctx.putImageData(imageData, 0, 0);
+  redraw();
+  saveState();
+}
+
+function removeBackgroundFromImageData(imageData, width, height){
+  const data = imageData.data;
+  const tolerance = 50; // Increased tolerance for better initial removal
+
+
+  const samplePoints = [
+    {x: 0, y: 0},
+    {x: width - 1, y: 0},
+    {x: 0, y: height - 1},
+    {x: width - 1, y: height - 1},
+    {x: Math.floor(width / 2), y: 0},
+    {x: Math.floor(width / 2), y: height - 1},
+    {x: 0, y: Math.floor(height / 2)},
+    {x: width - 1, y: Math.floor(height / 2)}
+  ];
+
+
+  const bgColors = [];
+  for(const pt of samplePoints){
+    const idx = (pt.y * width + pt.x) * 4;
+    bgColors.push({
+      r: data[idx],
+      g: data[idx + 1],
+      b: data[idx + 2],
+      a: data[idx + 3]
+    });
+  }
+
+
+  for(let i = 0; i < data.length; i += 4){
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+
+    for(const bgColor of bgColors){
+
+      if(bgColor.a < 10) continue;
+
+      const diff = Math.abs(r - bgColor.r) + Math.abs(g - bgColor.g) + Math.abs(b - bgColor.b);
+      if(diff < tolerance){
+
+        data[i + 3] = 0;
+        break;
+      }
+    }
+  }
+
+
+  const edgeTolerance = 80;
+  for(let y = 0; y < height; y++){
+    for(let x = 0; x < width; x++){
+      const idx = (y * width + x) * 4;
+
+
+      if(data[idx + 3] < 10) continue;
+
+
+      let nearTransparent = false;
+      for(let dy = -1; dy <= 1; dy++){
+        for(let dx = -1; dx <= 1; dx++){
+          if(dx === 0 && dy === 0) continue;
+          const nx = x + dx;
+          const ny = y + dy;
+          if(nx >= 0 && nx < width && ny >= 0 && ny < height){
+            const nidx = (ny * width + nx) * 4;
+            if(data[nidx + 3] < 10){
+              nearTransparent = true;
+              break;
+            }
+          }
+        }
+        if(nearTransparent) break;
+      }
+
+
+      if(nearTransparent){
+        const r = data[idx];
+        const g = data[idx + 1];
+        const b = data[idx + 2];
+
+        for(const bgColor of bgColors){
+          if(bgColor.a < 10) continue;
+          const diff = Math.abs(r - bgColor.r) + Math.abs(g - bgColor.g) + Math.abs(b - bgColor.b);
+          if(diff < edgeTolerance){
+
+            data[idx + 3] = 0;
+            break;
+          }
+        }
+      }
+    }
+  }
+}
+
+
+const __aiUpscaleCache = {
+  upscalerCtor: null,
+  models: new Map(),
+  instances: new Map(),
+};
+
+function openAiUpscaleDialog(){
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>AI Upscale</h3>
+    <div style="margin-bottom:12px" class="muted">This runs in your browser and may take a moment.</div>
+    <div style="margin-bottom:16px">
+      <div style="margin-bottom:12px;font-weight:500">Upscale Factor:</div>
+      <div style="display:flex;gap:16px;margin-bottom:16px;align-items:center">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="radio" name="aiUpscaleFactor" value="2" checked style="cursor:pointer">
+          <span>2x</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="radio" name="aiUpscaleFactor" value="4" style="cursor:pointer">
+          <span>4x</span>
+        </label>
+      </div>
+      <div style="margin-bottom:12px;font-weight:500">Output Mode:</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="radio" name="aiUpscaleMode" value="sharpen" checked style="cursor:pointer">
+          <span>Sharpen (keep original resolution)</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="radio" name="aiUpscaleMode" value="upscale" style="cursor:pointer">
+          <span>Upscale canvas resolution</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button style="flex:1;background:var(--accent);border:none;color:var(--text);padding:8px 16px;border-radius:4px;cursor:pointer;font-weight:500" onclick="applyAiUpscale(this.closest('.modal'))">Apply</button>
+      <button style="padding:8px 16px;border-radius:4px;cursor:pointer" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
+    </div>
+  `;
+
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+}
+
+function openAiUpscaleProgress(message){
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>AI Upscale</h3>
+    <div id="aiUpscaleProgressText" style="margin-top:10px;color:#cfd2da">${message || 'Working...'}</div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+  return {
+    backdrop,
+    setText: (txt) => {
+      const el = document.getElementById('aiUpscaleProgressText');
+      if(el) el.textContent = txt;
+    },
+    close: () => backdrop.remove(),
+  };
+}
+
+async function applyAiUpscale(modal){
+  const factor = parseInt(document.querySelector('input[name="aiUpscaleFactor"]:checked')?.value || '2', 10);
+  const mode = document.querySelector('input[name="aiUpscaleMode"]:checked')?.value || 'sharpen';
+  modal.closest('.modal-backdrop').remove();
+  await aiUpscaleDocument(factor, mode);
+}
+
+async function getUpscalerInstanceForFactor(factor){
+  if(__aiUpscaleCache.instances.has(factor)) return __aiUpscaleCache.instances.get(factor);
+  if(!__aiUpscaleCache.upscalerCtor){
+
+    const originalWarn = console.warn;
+    console.warn = (...args) => {
+      if(args[0]?.includes?.('Platform browser has already been set')) return;
+      originalWarn(...args);
+    };
+    const mod = await import('https://esm.sh/upscaler@1.0.0-beta.19');
+    console.warn = originalWarn;
+    __aiUpscaleCache.upscalerCtor = mod.default;
+  }
+  if(!__aiUpscaleCache.models.has(factor)){
+    const url = factor === 4
+      ? 'https://esm.sh/@upscalerjs/esrgan-slim@1.0.0-beta.12/4x'
+      : 'https://esm.sh/@upscalerjs/esrgan-slim@1.0.0-beta.12/2x';
+    const modelMod = await import(url);
+    __aiUpscaleCache.models.set(factor, modelMod.default);
+  }
+  const UpscalerCtor = __aiUpscaleCache.upscalerCtor;
+  const model = __aiUpscaleCache.models.get(factor);
+
+
+  const testCanvas = document.createElement('canvas');
+  const gl = testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+  const maxTextureSize = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096;
+
+
+
+  const patchSize = Math.min(512, Math.floor(maxTextureSize / factor / 2));
+
+  const upscaler = new UpscalerCtor({ 
+    model,
+    patchSize: patchSize,
+    padding: 2
+  });
+  __aiUpscaleCache.instances.set(factor, upscaler);
+  return upscaler;
+}
+
+function loadImageFromSrc(src){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+
+function applyUnsharpMask(canvas, radius, strength, threshold){
+  const ctx = canvas.getContext('2d');
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = imageData.data;
+  const width = canvas.width;
+  const height = canvas.height;
+
+
+  const blurCanvas = document.createElement('canvas');
+  blurCanvas.width = width;
+  blurCanvas.height = height;
+  const blurCtx = blurCanvas.getContext('2d');
+  blurCtx.drawImage(canvas, 0, 0);
+
+
+  const blurImageData = blurCtx.getImageData(0, 0, width, height);
+  const blurData = blurImageData.data;
+  const r = Math.round(radius);
+  const kernelSize = r * 2 + 1;
+
+  for(let i = 0; i < data.length; i += 4){
+    const idx = i / 4;
+    const x = idx % width;
+    const y = Math.floor(idx / width);
+
+    let sumR = 0, sumG = 0, sumB = 0, sumA = 0, count = 0;
+
+    for(let dy = -r; dy <= r; dy++){
+      for(let dx = -r; dx <= r; dx++){
+        const nx = x + dx;
+        const ny = y + dy;
+        if(nx >= 0 && nx < width && ny >= 0 && ny < height){
+          const nidx = (ny * width + nx) * 4;
+          sumR += data[nidx];
+          sumG += data[nidx + 1];
+          sumB += data[nidx + 2];
+          sumA += data[nidx + 3];
+          count++;
+        }
+      }
+    }
+
+    blurData[i] = sumR / count;
+    blurData[i + 1] = sumG / count;
+    blurData[i + 2] = sumB / count;
+    blurData[i + 3] = sumA / count;
+  }
+
+
+  for(let i = 0; i < data.length; i += 4){
+    const diff = Math.abs(data[i] - blurData[i]);
+    if(diff > threshold){
+      data[i] = Math.min(255, data[i] + (data[i] - blurData[i]) * strength);
+      data[i + 1] = Math.min(255, data[i + 1] + (data[i + 1] - blurData[i + 1]) * strength);
+      data[i + 2] = Math.min(255, data[i + 2] + (data[i + 2] - blurData[i + 2]) * strength);
+    }
+  }
+
+  ctx.putImageData(imageData, 0, 0);
+  return canvas;
+}
+
+async function aiUpscaleDocument(factor, mode = 'sharpen'){
+  if(factor !== 2 && factor !== 4){
+    alert('Unsupported upscale factor.');
+    return;
+  }
+
+
+  const originalWidth = main.width;
+  const originalHeight = main.height;
+
+
+  const testCanvas = document.createElement('canvas');
+  const gl = testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+  const maxTextureSize = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096;
+
+
+  const maxTileSize = Math.floor(maxTextureSize / factor / 3);
+  const tileSize = Math.min(384, maxTileSize);
+
+  const tilesX = Math.ceil(originalWidth / tileSize);
+  const tilesY = Math.ceil(originalHeight / tileSize);
+  const totalTiles = tilesX * tilesY;
+
+  const outputWidth = mode === 'upscale' ? originalWidth * factor : originalWidth;
+  const outputHeight = mode === 'upscale' ? originalHeight * factor : originalHeight;
+
+  console.log(`AI Upscale: Processing ${originalWidth}x${originalHeight} with ${tilesX}x${tilesY} tiles of ${tileSize}x${tileSize}, factor ${factor}x, mode: ${mode}`);
+
+
+  if(activeInsert){
+    bakeActiveInsert({save:false});
+    refreshLayers();
+    redraw();
+  }
+
+  const progress = openAiUpscaleProgress('Loading AI model...');
+  try {
+    const upscaler = await getUpscalerInstanceForFactor(factor);
+
+    const newLayers = [];
+
+    for(let i=0;i<layers.length;i++){
+      const layer = layers[i];
+
+
+      const nc = document.createElement('canvas');
+      nc.width = outputWidth;
+      nc.height = outputHeight;
+      const nctx = nc.getContext('2d');
+      nctx.clearRect(0, 0, outputWidth, outputHeight);
+      nctx.imageSmoothingEnabled = true;
+      nctx.imageSmoothingQuality = 'high';
+
+
+      const tilePromises = [];
+      const tileResults = [];
+
+      for(let ty = 0; ty < tilesY; ty++){
+        for(let tx = 0; tx < tilesX; tx++){
+          const tileIndex = ty * tilesX + tx;
+          const x = tx * tileSize;
+          const y = ty * tileSize;
+          const w = Math.min(tileSize, originalWidth - x);
+          const h = Math.min(tileSize, originalHeight - y);
+
+
+          const tilePromise = (async () => {
+
+            const tileCanvas = document.createElement('canvas');
+            tileCanvas.width = w;
+            tileCanvas.height = h;
+            const tileCtx = tileCanvas.getContext('2d');
+            tileCtx.drawImage(layer.canvas, x, y, w, h, 0, 0, w, h);
+
+
+            const tileSrc = tileCanvas.toDataURL('image/png');
+            const tileImg = await loadImageFromSrc(tileSrc);
+            let upscaledSrc, upscaledImg;
+            try {
+              upscaledSrc = await upscaler.upscale(tileImg);
+              if(!upscaledSrc){
+                console.warn(`Tile ${tileIndex}: upscaler returned empty result, using original`);
+                return {
+                  index: tileIndex,
+                  x: x,
+                  y: y,
+                  w: w,
+                  h: h,
+                  img: tileImg,
+                  upscaled: false
+                };
+              }
+              upscaledImg = await loadImageFromSrc(upscaledSrc);
+            } catch(e) {
+              console.warn(`Tile ${tileIndex}: upscaler error`, e);
+              return {
+                index: tileIndex,
+                x: x,
+                y: y,
+                w: w,
+                h: h,
+                img: tileImg,
+                upscaled: false
+              };
+            }
+
+            return {
+              index: tileIndex,
+              x: x,
+              y: y,
+              w: w,
+              h: h,
+              img: upscaledImg,
+              upscaled: true,
+              originalSize: { w, h },
+              upscaledSize: { w: upscaledImg.width, h: upscaledImg.height }
+            };
+          })();
+
+          tilePromises.push(tilePromise);
+          tileResults[tileIndex] = null;
+        }
+      }
+
+
+      let completedTiles = 0;
+      const updateProgress = () => {
+        progress.setText(`Layer ${i+1}/${layers.length}: Processing ${completedTiles}/${totalTiles} tiles...`);
+      };
+
+
+      const tileData = await Promise.all(tilePromises);
+
+
+      let upscaledCount = 0;
+      for(const tile of tileData){
+        if(mode === 'upscale'){
+
+          const outputX = tile.x * factor;
+          const outputY = tile.y * factor;
+          const outputW = tile.w * factor;
+          const outputH = tile.h * factor;
+          nctx.drawImage(tile.img, outputX, outputY, outputW, outputH);
+          if(tile.upscaled) {
+            console.log(`Tile ${tile.index}: ${tile.originalSize.w}x${tile.originalSize.h} -> ${tile.upscaledSize.w}x${tile.upscaledSize.h}`);
+            upscaledCount++;
+          }
+        } else {
+
+          if(tile.upscaled){
+
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = tile.w;
+            tempCanvas.height = tile.h;
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.imageSmoothingEnabled = true;
+            tempCtx.imageSmoothingQuality = 'high';
+            tempCtx.drawImage(tile.img, 0, 0, tile.img.width, tile.img.height, 0, 0, tile.w, tile.h);
+
+
+            const sharpened = applyUnsharpMask(tempCanvas, 1.5, 1, 0.05);
+            nctx.drawImage(sharpened, tile.x, tile.y);
+            console.log(`Tile ${tile.index}: ${tile.originalSize.w}x${tile.originalSize.h} -> ${tile.upscaledSize.w}x${tile.upscaledSize.h} downsampled and sharpened`);
+            upscaledCount++;
+          } else {
+            nctx.drawImage(tile.img, tile.x, tile.y, tile.w, tile.h);
+          }
+        }
+        completedTiles++;
+        updateProgress();
+      }
+      console.log(`Layer ${i+1}: Successfully upscaled ${upscaledCount}/${totalTiles} tiles`);
+
+      newLayers.push({ canvas: nc, ctx: nctx, visible: layer.visible, name: layer.name });
+    }
+
+
+    if(mode === 'upscale'){
+      main.width = outputWidth;
+      main.height = outputHeight;
+    }
+
+
+    layers = newLayers;
+    activeLayer = Math.min(activeLayer, layers.length - 1);
+
+    updateCanvasMeta();
+    redraw();
+    refreshLayers();
+    applyCanvasScale();
+    updateCanvasScrollbars();
+    saveState();
+    showNotification(`AI Upscale completed! (${mode === 'upscale' ? 'Resolution increased' : 'Quality enhanced'})`);
+  } catch (e){
+    console.error(e);
+    alert('AI Upscale failed. Check the console for details.');
+  } finally {
+    progress.close();
+  }
+}
+
+
+function updateSelectionButtons(){
+  const hasSelection = !!activeInsert;
+  const btnRotate = document.getElementById('btnRotate');
+  const btnFlip = document.getElementById('btnFlip');
+  const btnCrop = document.getElementById('btnCropSelection');
+  const btnResizeSkew = document.getElementById('btnResizeSkew');
+
+  if(btnRotate) btnRotate.disabled = false;
+  if(btnFlip) btnFlip.disabled = false;
+
+  if(btnCrop) btnCrop.disabled = false;
+
+  if(btnResizeSkew) btnResizeSkew.disabled = false;
+
+   const needsSelection = !hasSelection;
+   [btnRotate, btnFlip, btnCrop, btnResizeSkew].forEach(btn=>{
+     if(!btn) return;
+     btn.classList.toggle('needs-selection', needsSelection);
+   });
+}
+
+
+function openRotateMenu(e){
+  e.stopPropagation();
+  if(!activeInsert){ notifyNeedSelection(); return; }
+  closeAllContextMenus();
+  const menu = document.createElement('div');
+  menu.className = 'dropdown';
+  menu.style.display = 'block';
+  menu.style.position = 'absolute';
+  menu.style.left = e.target.offsetLeft + 'px';
+  menu.style.top = (e.target.offsetTop + e.target.offsetHeight) + 'px';
+  menu.innerHTML = `
+    <div onclick="resetSelectionRotation()">Reset (0°)</div>
+    <div onclick="rotateSelection(45)">45°</div>
+    <div onclick="rotateSelection(90)">90°</div>
+    <div onclick="rotateSelection(135)">135°</div>
+    <div onclick="rotateSelection(180)">180°</div>
+    <div onclick="rotateSelection(225)">225°</div>
+    <div onclick="rotateSelection(270)">270°</div>
+    <div onclick="rotateSelection(315)">315°</div>
+  `;
+  e.target.parentElement.appendChild(menu);
+  menu.dataset.contextMenu = 'true';
+}
+
+function openFlipMenu(e){
+  e.stopPropagation();
+  if(!activeInsert){ notifyNeedSelection(); return; }
+  closeAllContextMenus();
+  const menu = document.createElement('div');
+  menu.className = 'dropdown';
+  menu.style.display = 'block';
+  menu.style.position = 'absolute';
+  menu.style.left = e.target.offsetLeft + 'px';
+  menu.style.top = (e.target.offsetTop + e.target.offsetHeight) + 'px';
+  menu.innerHTML = `
+    <div onclick="flipSelection('horizontal')">Flip Horizontal</div>
+    <div onclick="flipSelection('vertical')">Flip Vertical</div>
+  `;
+  e.target.parentElement.appendChild(menu);
+  menu.dataset.contextMenu = 'true';
+}
+
+function closeAllContextMenus(){
+  document.querySelectorAll('[data-context-menu]').forEach(m => m.remove());
+}
+
+function rotateSelection(degrees){
+  if(!activeInsert){ notifyNeedSelection(); return; }
+  closeAllContextMenus();
+  activeInsert.rotation += (degrees * Math.PI / 180);
+  redraw();
+}
+
+function resetSelectionRotation(){
+  if(!activeInsert){ notifyNeedSelection(); return; }
+  closeAllContextMenus();
+  activeInsert.rotation = 0;
+  redraw();
+}
+
+function flipSelection(direction){
+  if(!activeInsert){ notifyNeedSelection(); return; }
+  closeAllContextMenus();
+  const temp = document.createElement('canvas');
+  temp.width = activeInsert.img.width;
+  temp.height = activeInsert.img.height;
+  const tctx = temp.getContext('2d');
+  tctx.save();
+  if(direction === 'horizontal'){
+    tctx.scale(-1, 1);
+    tctx.drawImage(activeInsert.img, -temp.width, 0);
+  } else {
+    tctx.scale(1, -1);
+    tctx.drawImage(activeInsert.img, 0, -temp.height);
+  }
+  tctx.restore();
+  activeInsert.img = temp;
+  redraw();
+}
+
+addLayer();
+updateActiveToolButton();
+updateCanvasMeta();
+applyCanvasScale();
+updateUiScale();
+
+
+applyBackgroundAppearance();
+updateSelectionButtons();
+
+
+initColorPalette();
+
+const sizeSlider=document.getElementById('size');
+const opacitySlider=document.getElementById('opacity');
+const colorInput=document.getElementById('color');
+
+sizeSlider.addEventListener('input', updateBrushPreview);
+colorInput.addEventListener('input', ()=>{
+  const swatches=document.querySelectorAll('.color-swatch'), pickers=document.querySelectorAll('.custom-color-picker');
+  swatches.forEach(s => s.classList.remove('active'));
+  pickers.forEach(c => c.classList.add('active'));
+  updateBrushPreview();
+});
+opacitySlider.addEventListener('input', ()=>{ brushOpacity=parseFloat(opacitySlider.value)/100; updateBrushPreview(); });
+
+updateBrushPreview();
+
+
+const customPickers=document.querySelectorAll('.custom-color-picker');
+customPickers.forEach(c => c.classList.add('active'));
+
+
+function createTextEditor(pos){
+  if(textEditorEl) return;
+  const applied=getAppliedScale();
+  const wrapRect=canvasWrap.getBoundingClientRect();
+  const canvasRect=main.getBoundingClientRect();
+  const leftBase = canvasRect.left - wrapRect.left;
+  const topBase  = canvasRect.top  - wrapRect.top;
+  const cssLeft = leftBase + pos.x*applied;
+  const cssTop  = topBase  + pos.y*applied;
+  const fontSize=parseFloat(document.getElementById('fontSize').value)||20;
+  const fontFamily=document.getElementById('fontSelect').value||'Arial';
+  const color=document.getElementById('color').value||'#000000';
+  const div=document.createElement('div');
+  div.className='text-editor';
+  div.contentEditable='true';
+  div.style.left=cssLeft+'px';
+  div.style.top=cssTop+'px';
+  div.style.fontFamily=fontFamily;
+  div.style.fontSize=fontSize+'px';
+  div.style.lineHeight='1.2';
+  div.style.color=color;
+  div.dataset.canvasLeftBase = String(leftBase);
+  div.dataset.canvasTopBase  = String(topBase);
+
+  div.addEventListener('blur', ()=> finalizeTextEditor(true));
+  div.addEventListener('keydown', (ev)=>{
+    if(ev.key==='Escape'){
+      ev.preventDefault(); finalizeTextEditor(false);
+    } else if(ev.key==='Enter' && (ev.ctrlKey||ev.metaKey)){
+      ev.preventDefault(); finalizeTextEditor(true);
+    }
+  });
+  canvasWrap.appendChild(div);
+  textEditorEl=div;
+
+  setTimeout(()=>{
+    div.focus();
+    const sel=window.getSelection();
+    if(sel && document.createRange){
+      const range=document.createRange();
+      range.selectNodeContents(div);
+      range.collapse(true);
+      sel.removeAllRanges(); sel.addRange(range);
+    }
+  },0);
+}
+
+function finalizeTextEditor(commit){
+  const el=textEditorEl; if(!el){ return; }
+  textEditorEl=null;
+  const text = (el.innerText||'').replace(/\u200B/g,'');
+  if(!commit || !text.trim()){
+    el.remove();
+    return;
+  }
+  const applied=getAppliedScale();
+  const cssW = Math.max(1, el.offsetWidth);
+  const cssH = Math.max(1, el.offsetHeight);
+  const w = Math.ceil(cssW / applied);
+  const h = Math.ceil(cssH / applied);
+  const leftBase=parseFloat(el.dataset.canvasLeftBase||'0');
+  const topBase=parseFloat(el.dataset.canvasTopBase||'0');
+  const cssLeft=parseFloat(el.style.left||'0');
+  const cssTop=parseFloat(el.style.top||'0');
+  const xCanvas = (cssLeft - leftBase) / applied;
+  const yCanvas = (cssTop  - topBase ) / applied;
+  const fontFamily = el.style.fontFamily || 'Arial';
+  const cssFontSize = parseFloat(el.style.fontSize||'20');
+  const fontSize = cssFontSize / applied; // scale down so on-canvas matches current zoom
+  const color = el.style.color || '#000';
+
+  const off=document.createElement('canvas');
+  off.width=w; off.height=h;
+  const octx=off.getContext('2d');
+  if(octx){
+    octx.clearRect(0,0,w,h);
+    octx.fillStyle=color;
+    octx.textBaseline='top';
+    octx.font=`${fontSize}px ${fontFamily}`;
+    const lineHeight = fontSize * 1.2;
+    const lines = text.split(/\r?\n/);
+    let y=0;
+    for(const line of lines){
+
+      octx.fillText(line, 0, y);
+      y += lineHeight;
+      if(y>h+4) break;
+    }
+  }
+
+  activeInsert = { img: off, cx: xCanvas + w/2, cy: yCanvas + h/2, w, h, rotation: 0, opacity: 1 };
+  insertAction=null; insertHandle=null; insertStart={};
+  updateSelectionButtons();
+  el.remove();
+  redraw();
+}
+
+
+function openResizeSkewDialog(){
+
+  if(textEditorEl){ finalizeTextEditor(true); }
+  if(!activeInsert){
+    notifyNeedSelection();
+    return;
+  }
+  const sel = activeInsert;
+  const backdrop=document.createElement('div');
+  backdrop.className='modal-backdrop';
+  const modal=document.createElement('div');
+  modal.className='modal';
+  modal.innerHTML = `
+    <h3>Resize and Skew</h3>
+    <div class="form-row">
+      <label>Resize mode</label>
+      <label><input type="radio" name="rs-mode" value="percent" checked> By percentage</label>
+      <label><input type="radio" name="rs-mode" value="pixels"> By pixels</label>
+    </div>
+    <div class="form-row" id="row-percent">
+      <label>Percentage</label>
+      <input id="rs-wpct" type="number" value="100" min="1" max="10000">%
+      <input id="rs-hpct" type="number" value="100" min="1" max="10000">%
+    </div>
+    <div class="form-row" id="row-pixels" style="display:none">
+      <label>Pixels</label>
+      <input id="rs-wpx" type="number" min="1" value="${Math.round(sel.w)}"> px
+      <input id="rs-hpx" type="number" min="1" value="${Math.round(sel.h)}"> px
+    </div>
+    <div class="form-row">
+      <label></label>
+      <label><input id="rs-keep" type="checkbox" checked> Maintain aspect ratio</label>
+    </div>
+    <div class="muted">Tip: Ctrl+Enter also applies.</div>
+    <div class="modal-footer">
+      <button id="rs-cancel">Cancel</button>
+      <button id="rs-apply" class="active">Apply</button>
+    </div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  function close(){ backdrop.remove(); }
+  backdrop.addEventListener('click',(e)=>{ if(e.target===backdrop) close(); });
+  modal.querySelector('#rs-cancel').addEventListener('click', close);
+  modal.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ e.preventDefault(); close(); } if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); apply(); }});
+
+  const modeRadios=[...modal.querySelectorAll('input[name="rs-mode"]')];
+  const rowPercent=modal.querySelector('#row-percent');
+  const rowPixels=modal.querySelector('#row-pixels');
+  modeRadios.forEach(r=> r.addEventListener('change', ()=>{
+    const mode = modal.querySelector('input[name="rs-mode"]:checked').value;
+    rowPercent.style.display = mode==='percent' ? '' : 'none';
+    rowPixels.style.display = mode==='pixels' ? '' : 'none';
+  }));
+
+  const keep = modal.querySelector('#rs-keep');
+  const wpct = modal.querySelector('#rs-wpct');
+  const hpct = modal.querySelector('#rs-hpct');
+  const wpx  = modal.querySelector('#rs-wpx');
+  const hpx  = modal.querySelector('#rs-hpx');
+
+  wpct.addEventListener('input', ()=>{ if(keep.checked) hpct.value = wpct.value; });
+  wpx.addEventListener('input', ()=>{ if(keep.checked){ const ratio = sel.h/sel.w; hpx.value = Math.max(1, Math.round(parseFloat(wpx.value||'1')*ratio)); }});
+
+  modal.querySelector('#rs-apply').addEventListener('click', apply);
+
+  function apply(){
+    const mode = modal.querySelector('input[name="rs-mode"]:checked').value;
+    let newW = sel.w, newH = sel.h;
+    if(mode==='percent'){
+      const pw = Math.max(1, parseFloat(wpct.value||'100'))/100;
+      const ph = keep.checked ? pw : Math.max(1, parseFloat(hpct.value||'100'))/100;
+      newW = Math.max(1, Math.round(sel.w * pw));
+      newH = Math.max(1, Math.round(sel.h * ph));
+    } else {
+      const wv = Math.max(1, parseInt(wpx.value||sel.w));
+      const hv = keep.checked ? Math.max(1, Math.round(wv * (sel.h/sel.w))) : Math.max(1, parseInt(hpx.value||sel.h));
+      newW = wv; newH = hv;
+    }
+
+    sel.w = newW; sel.h = newH;
+    ensureCanvasFitsActiveInsert();
+    redraw();
+    close();
+  }
+}
+
+function ensureCanvasFitsActiveInsert(){
+  if(!activeInsert) return;
+  const bb = computeActiveInsertBBox(activeInsert);
+  let shiftX = 0, shiftY = 0;
+  if(bb.minX < 0) shiftX = -bb.minX;
+  if(bb.minY < 0) shiftY = -bb.minY;
+  if(shiftX || shiftY){ activeInsert.cx += shiftX; activeInsert.cy += shiftY; }
+  const needW = Math.max(main.width, Math.ceil(bb.maxX + shiftX));
+  const needH = Math.max(main.height, Math.ceil(bb.maxY + shiftY));
+  if(needW !== main.width || needH !== main.height){ resizeCanvas(needW, needH); }
+}
+
+function computeActiveInsertBBox(sel){
+  const w2=sel.w/2, h2=sel.h/2;
+  const pts=[[-w2,-h2],[w2,-h2],[w2,h2],[-w2,h2]];
+  const cos=Math.cos(sel.rotation), sin=Math.sin(sel.rotation);
+  let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
+  for(const [x,y] of pts){
+    const xr = x*cos - y*sin;
+    const yr = x*sin + y*cos;
+    const X = sel.cx + xr;
+    const Y = sel.cy + yr;
+    if(X<minX) minX=X; if(X>maxX) maxX=X; if(Y<minY) minY=Y; if(Y>maxY) maxY=Y;
+  }
+  return {minX, minY, maxX, maxY};
+}
+
+
+function applyBlurToSelection(){
+  const hasSelection = !!activeInsert;
+  let originalImg = null;
+  let workingCanvas = null;
+
+  if(hasSelection){
+
+    const sel = activeInsert;
+
+
+    originalImg = document.createElement('canvas');
+    originalImg.width = sel.img.width;
+    originalImg.height = sel.img.height;
+    const origCtx = originalImg.getContext('2d');
+    origCtx.drawImage(sel.img, 0, 0);
+
+    workingCanvas = sel.img;
+  } else {
+
+    const layer = layers[activeLayer];
+
+
+    originalImg = document.createElement('canvas');
+    originalImg.width = layer.canvas.width;
+    originalImg.height = layer.canvas.height;
+    const origCtx = originalImg.getContext('2d');
+    origCtx.drawImage(layer.canvas, 0, 0);
+
+    workingCanvas = layer.canvas;
+  }
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Blur ${hasSelection ? 'Selection' : 'Layer'}</h3>
+    <div class="form-row">
+      <label>Blur Amount</label>
+      <input id="blur-slider" type="range" min="1" max="10" value="3" step="1">
+      <span id="blur-value">3</span>
+    </div>
+    <div class="muted">Adjust the slider to preview blur effect.</div>
+    <div class="modal-footer">
+      <button id="blur-cancel">Cancel</button>
+      <button id="blur-apply" class="active">Apply</button>
+    </div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  const slider = modal.querySelector('#blur-slider');
+  const valueDisplay = modal.querySelector('#blur-value');
+
+  function applyLiveBlur(radius){
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = originalImg.width;
+    tempCanvas.height = originalImg.height;
+    const tempCtx = tempCanvas.getContext('2d');
+    tempCtx.drawImage(originalImg, 0, 0);
+
+    const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+    const blurred = boxBlur(imageData, radius);
+    tempCtx.putImageData(blurred, 0, 0);
+
+    if(hasSelection){
+
+      activeInsert.img = tempCanvas;
+      redraw();
+    } else {
+
+      const layer = layers[activeLayer];
+      layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+      layer.ctx.drawImage(tempCanvas, 0, 0);
+      redraw();
+    }
+  }
+
+
+  applyLiveBlur(3);
+
+  slider.addEventListener('input', (e)=>{
+    const radius = parseInt(e.target.value);
+    valueDisplay.textContent = radius;
+    applyLiveBlur(radius);
+  });
+
+  function close(restore){
+    const restoreImg = () => {
+      if(hasSelection) activeInsert.img = originalImg;
+      else {
+        const layer = layers[activeLayer];
+        layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+        layer.ctx.drawImage(originalImg, 0, 0);
+      }
+      redraw();
+    };
+    if(restore) restoreImg();
+    else if(!hasSelection) saveState();
+    backdrop.remove();
+  }
+
+  backdrop.addEventListener('click', (e)=>{ if(e.target === backdrop) close(true); });
+  modal.querySelector('#blur-cancel').addEventListener('click', ()=>close(true));
+  modal.querySelector('#blur-apply').addEventListener('click', ()=>close(false));
+  modal.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){ e.preventDefault(); close(true); }
+    if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); close(false); }
+  });
+}
+
+function boxBlur(imageData, radius){
+  if(radius < 1) return imageData;
+
+  const w = imageData.width;
+  const h = imageData.height;
+  const output = new ImageData(w, h);
+  const src = imageData.data;
+  const dst = output.data;
+
+
+  const temp = new Uint8ClampedArray(src.length);
+  for(let y = 0; y < h; y++){
+    for(let x = 0; x < w; x++){
+      let r = 0, g = 0, b = 0, a = 0, count = 0;
+      for(let kx = -radius; kx <= radius; kx++){
+        const sx = x + kx;
+        if(sx >= 0 && sx < w){
+          const idx = (y * w + sx) * 4;
+          r += src[idx];
+          g += src[idx + 1];
+          b += src[idx + 2];
+          a += src[idx + 3];
+          count++;
+        }
+      }
+      const idx = (y * w + x) * 4;
+      temp[idx] = r / count;
+      temp[idx + 1] = g / count;
+      temp[idx + 2] = b / count;
+      temp[idx + 3] = a / count;
+    }
+  }
+
+
+  for(let y = 0; y < h; y++){
+    for(let x = 0; x < w; x++){
+      let r = 0, g = 0, b = 0, a = 0, count = 0;
+      for(let ky = -radius; ky <= radius; ky++){
+        const sy = y + ky;
+        if(sy >= 0 && sy < h){
+          const idx = (sy * w + x) * 4;
+          r += temp[idx];
+          g += temp[idx + 1];
+          b += temp[idx + 2];
+          a += temp[idx + 3];
+          count++;
+        }
+      }
+      const idx = (y * w + x) * 4;
+      dst[idx] = r / count;
+      dst[idx + 1] = g / count;
+      dst[idx + 2] = b / count;
+      dst[idx + 3] = a / count;
+    }
+  }
+
+  return output;
+}
+
+
+function medianFilter(imageData, radius){
+  if(radius < 1) return imageData;
+
+  const w = imageData.width;
+  const h = imageData.height;
+  const output = new ImageData(w, h);
+  const src = imageData.data;
+  const dst = output.data;
+
+  for(let y = 0; y < h; y++){
+    for(let x = 0; x < w; x++){
+      const rVals = [], gVals = [], bVals = [], aVals = [];
+
+      for(let ky = -radius; ky <= radius; ky++){
+        for(let kx = -radius; kx <= radius; kx++){
+          const sx = x + kx;
+          const sy = y + ky;
+          if(sx >= 0 && sx < w && sy >= 0 && sy < h){
+            const idx = (sy * w + sx) * 4;
+            rVals.push(src[idx]);
+            gVals.push(src[idx + 1]);
+            bVals.push(src[idx + 2]);
+            aVals.push(src[idx + 3]);
+          }
+        }
+      }
+
+
+      rVals.sort((a, b) => a - b);
+      gVals.sort((a, b) => a - b);
+      bVals.sort((a, b) => a - b);
+      aVals.sort((a, b) => a - b);
+
+      const mid = Math.floor(rVals.length / 2);
+      const idx = (y * w + x) * 4;
+      dst[idx] = rVals[mid];
+      dst[idx + 1] = gVals[mid];
+      dst[idx + 2] = bVals[mid];
+      dst[idx + 3] = aVals[mid];
+    }
+  }
+
+  return output;
+}
+
+
+function unsharpMask(imageData, amount){
+  const w = imageData.width;
+  const h = imageData.height;
+  const output = new ImageData(w, h);
+  const src = imageData.data;
+  const dst = output.data;
+
+
+  const blurred = boxBlur(imageData, 1);
+  const blurData = blurred.data;
+
+
+  const strength = amount / 5; // Normalize amount
+
+  for(let i = 0; i < src.length; i += 4){
+
+    const diffR = src[i] - blurData[i];
+    const diffG = src[i + 1] - blurData[i + 1];
+    const diffB = src[i + 2] - blurData[i + 2];
+
+
+    dst[i] = Math.max(0, Math.min(255, src[i] + diffR * strength));
+    dst[i + 1] = Math.max(0, Math.min(255, src[i + 1] + diffG * strength));
+    dst[i + 2] = Math.max(0, Math.min(255, src[i + 2] + diffB * strength));
+    dst[i + 3] = src[i + 3]; // Keep original alpha
+  }
+
+  return output;
+}
+
+
+function aiUpscale(){
+  openAiUpscaleDialog();
+}
+
+function compress(){
+
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = main.width;
+  tempCanvas.height = main.height;
+  const tempCtx = tempCanvas.getContext('2d');
+
+
+  for(let i = layers.length - 1; i >= 0; i--){
+    if(layers[i].visible){
+      tempCtx.drawImage(layers[i].canvas, 0, 0);
+    }
+  }
+
+
+  const originalImg = document.createElement('canvas');
+  originalImg.width = tempCanvas.width;
+  originalImg.height = tempCanvas.height;
+  const origCtx = originalImg.getContext('2d');
+  origCtx.drawImage(tempCanvas, 0, 0);
+
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Compress Image (JPEG)</h3>
+    <div class="form-row">
+      <label>Quality</label>
+      <input id="compress-slider" type="range" min="10" max="100" value="80" step="5">
+      <span id="compress-value">80%</span>
+    </div>
+    <div class="form-row">
+      <label>File Size</label>
+      <span id="compress-size">~0 KB</span>
+    </div>
+    <div class="muted">Lower quality = smaller file size. Preview updates as you adjust.</div>
+    <div class="modal-footer">
+      <button id="compress-cancel">Cancel</button>
+      <button id="compress-download" class="active">Download</button>
+    </div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  const slider = modal.querySelector('#compress-slider');
+  const valueDisplay = modal.querySelector('#compress-value');
+  const sizeDisplay = modal.querySelector('#compress-size');
+  let currentDataURL = '';
+
+  function updatePreview(quality){
+    valueDisplay.textContent = quality + '%';
+    currentDataURL = tempCanvas.toDataURL('image/jpeg', quality / 100);
+
+
+    const base64Length = currentDataURL.split(',')[1].length;
+    const sizeKB = Math.round((base64Length * 0.75) / 1024);
+    sizeDisplay.textContent = `~${sizeKB} KB`;
+  }
+
+  updatePreview(80);
+
+  slider.addEventListener('input', (e) => {
+    updatePreview(parseInt(e.target.value));
+  });
+
+  const removeBackdrop = () => document.body.removeChild(backdrop);
+  modal.querySelector('#compress-cancel').addEventListener('click', removeBackdrop);
+
+  modal.querySelector('#compress-download').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.download = 'compressed_image.jpg';
+    link.href = currentDataURL;
+    link.click();
+    removeBackdrop();
+  });
+}
+
+function noiseReduction(){
+  const hasSelection = !!activeInsert;
+  let originalImg = null;
+  let workingCanvas = null;
+
+  if(hasSelection){
+
+    const sel = activeInsert;
+    originalImg = document.createElement('canvas');
+    originalImg.width = sel.img.width;
+    originalImg.height = sel.img.height;
+    const origCtx = originalImg.getContext('2d');
+    origCtx.drawImage(sel.img, 0, 0);
+    workingCanvas = sel.img;
+  } else {
+
+    const layer = layers[activeLayer];
+    originalImg = document.createElement('canvas');
+    originalImg.width = layer.canvas.width;
+    originalImg.height = layer.canvas.height;
+    const origCtx = originalImg.getContext('2d');
+    origCtx.drawImage(layer.canvas, 0, 0);
+    workingCanvas = layer.canvas;
+  }
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Noise Reduction ${hasSelection ? 'Selection' : 'Layer'}</h3>
+    <div class="form-row">
+      <label>Strength</label>
+      <input id="noise-slider" type="range" min="1" max="5" value="2" step="1">
+      <span id="noise-value">2</span>
+    </div>
+    <div class="muted">Higher values remove more noise but may reduce detail.</div>
+    <div class="modal-footer">
+      <button id="noise-cancel">Cancel</button>
+      <button id="noise-apply" class="active">Apply</button>
+    </div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  const slider = modal.querySelector('#noise-slider');
+  const valueDisplay = modal.querySelector('#noise-value');
+
+  function applyLiveNoiseReduction(radius){
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = originalImg.width;
+    tempCanvas.height = originalImg.height;
+    const tempCtx = tempCanvas.getContext('2d');
+    tempCtx.drawImage(originalImg, 0, 0);
+
+    const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+    const filtered = medianFilter(imageData, radius);
+    tempCtx.putImageData(filtered, 0, 0);
+
+    if(hasSelection){
+      activeInsert.img = tempCanvas;
+    } else {
+      const layer = layers[activeLayer];
+      layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+      layer.ctx.drawImage(tempCanvas, 0, 0);
+    }
+    redraw();
+  }
+
+  applyLiveNoiseReduction(2);
+
+  slider.addEventListener('input', (e) => {
+    const val = parseInt(e.target.value);
+    valueDisplay.textContent = val;
+    applyLiveNoiseReduction(val);
+  });
+
+  const removeBackdrop = () => document.body.removeChild(backdrop);
+  const restoreOriginal = () => {
+    if(hasSelection) activeInsert.img = originalImg;
+    else {
+      const layer = layers[activeLayer];
+      layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+      layer.ctx.drawImage(originalImg, 0, 0);
+    }
+  };
+  modal.querySelector('#noise-cancel').addEventListener('click', () => { restoreOriginal(); redraw(); removeBackdrop(); });
+  modal.querySelector('#noise-apply').addEventListener('click', () => { saveState(); showNotification('Noise reduction applied successfully!'); removeBackdrop(); });
+}
+
+function sharpening(){
+  const hasSelection = !!activeInsert;
+  let originalImg = null;
+  let workingCanvas = null;
+
+  if(hasSelection){
+    const sel = activeInsert;
+    originalImg = document.createElement('canvas');
+    originalImg.width = sel.img.width;
+    originalImg.height = sel.img.height;
+    const origCtx = originalImg.getContext('2d');
+    origCtx.drawImage(sel.img, 0, 0);
+    workingCanvas = sel.img;
+  } else {
+    const layer = layers[activeLayer];
+    originalImg = document.createElement('canvas');
+    originalImg.width = layer.canvas.width;
+    originalImg.height = layer.canvas.height;
+    const origCtx = originalImg.getContext('2d');
+    origCtx.drawImage(layer.canvas, 0, 0);
+    workingCanvas = layer.canvas;
+  }
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Sharpen ${hasSelection ? 'Selection' : 'Layer'}</h3>
+    <div class="form-row">
+      <label>Amount</label>
+      <input id="sharpen-slider" type="range" min="1" max="10" value="3" step="1">
+      <span id="sharpen-value">3</span>
+    </div>
+    <div class="muted">Adjust the slider to enhance edge details.</div>
+    <div class="modal-footer">
+      <button id="sharpen-cancel">Cancel</button>
+      <button id="sharpen-apply" class="active">Apply</button>
+    </div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  const slider = modal.querySelector('#sharpen-slider');
+  const valueDisplay = modal.querySelector('#sharpen-value');
+
+  function applyLiveSharpen(amount){
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = originalImg.width;
+    tempCanvas.height = originalImg.height;
+    const tempCtx = tempCanvas.getContext('2d');
+    tempCtx.drawImage(originalImg, 0, 0);
+
+    const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+    const sharpened = unsharpMask(imageData, amount);
+    tempCtx.putImageData(sharpened, 0, 0);
+
+    if(hasSelection){
+      activeInsert.img = tempCanvas;
+    } else {
+      const layer = layers[activeLayer];
+      layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+      layer.ctx.drawImage(tempCanvas, 0, 0);
+    }
+    redraw();
+  }
+
+  applyLiveSharpen(3);
+
+  slider.addEventListener('input', (e) => {
+    const val = parseInt(e.target.value);
+    valueDisplay.textContent = val;
+    applyLiveSharpen(val);
+  });
+
+  const removeBackdrop = () => document.body.removeChild(backdrop);
+  const restoreOriginal = () => {
+    if(hasSelection) activeInsert.img = originalImg;
+    else {
+      const layer = layers[activeLayer];
+      layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+      layer.ctx.drawImage(originalImg, 0, 0);
+    }
+  };
+  modal.querySelector('#sharpen-cancel').addEventListener('click', () => { restoreOriginal(); redraw(); removeBackdrop(); });
+  modal.querySelector('#sharpen-apply').addEventListener('click', () => { saveState(); showNotification('Sharpening applied successfully!'); removeBackdrop(); });
+}
+</script>
+</body>
+</html>

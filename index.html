@@ -19,6 +19,7 @@
                     <a href="https://discord.com/invite/TgTfQjYnRX" class="btn-muted">Discord</a>
                     <a href="https://modrinth.com/user/Vanderflys" class="btn-muted">Modrinth</a>
                     <a href="https://modrinth.com/user/Vanderflys" class="btn-muted">Youtube</a>
+                    <a href="#tools" class="btn-muted">Tools</a>
                     <a href="#wiki" class="btn-muted">Wiki</a>
                     <a href="https://www.paypal.com/ncp/payment/KJP3N7VDDGGBW" class="btn-muted">Commission</a>
                     <a href="https://www.paypal.com/ncp/payment/P2DWQ7Y79FJGA" class="btn-muted">Donation</a>
@@ -48,6 +49,20 @@
             </div>
             <div class="stage-figure">
                 <img src="./logo.png" alt="Vanderflys Inc Logo" />
+            </div>
+        </section>
+
+        <section id="tools" class="center-stage">
+            <div class="stage-text">
+                <h1><span>Vanderflys Inc Wiki</span><br>Find all wiki pages here</h1>
+                <p>All projects that have their own wiki or documentation can be found here.</p>
+            </div>
+            <div class="stage-figure">
+                <img src="./logo.png" alt="Vanderflys Inc Logo" />
+            </div>
+
+            <div class="actions">
+                <a href="tools/paint_pro.html" class="btn-muted">Paint Pro</a>
             </div>
         </section>
 
@@ -85,7 +100,7 @@
     </footer>
 
     <script>
-        const pages = ['home', 'payment-success', 'donation-success', 'wiki', 'under_construction'];
+        const pages = ['home', 'payment-success', 'donation-success', 'tools', 'wiki', 'under_construction'];
         function showRoute(route) {
             pages.forEach(p => {
                 const el = document.getElementById(p);
