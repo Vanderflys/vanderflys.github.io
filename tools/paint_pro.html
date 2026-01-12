@@ -11,7 +11,7 @@ body{margin:0;font-family:"Segoe UI",system-ui;background:linear-gradient(120deg
 button,select,input{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:6px 10px;cursor:pointer;font-size:13px;}
 button:hover{background:#3a3a3a}
 button.active{background:var(--accent-green); color:#0b1c10;}
-#ribbon{background:linear-gradient(#2b2b2f,#202024);border-bottom:1px solid var(--border)}
+#ribbon{background:linear-gradient(#2b2b2f,#202024);border-bottom:1px solid var(--border);display:flex;flex-direction:column}
 #menuBar{display:flex;gap:15px;padding:6px 12px;font-size:13px;align-items:center;justify-content:flex-start}
 .menu-icons{display:flex;gap:6px;align-items:center;margin-left:5px}
 .icon-btn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:0;font-size:16px;cursor:pointer}
@@ -26,9 +26,15 @@ button.active{background:var(--accent-green); color:#0b1c10;}
 .dropdown.layer-menu{position:fixed; display:block; width:240px; border-radius:8px; font-size:13px; padding:6px 8px; box-shadow:0 8px 20px rgba(0,0,0,0.5); z-index:10000}
 .dropdown.layer-menu div{padding:8px 12px}
 .dropdown.layer-menu div:hover{background:#3a3a3f; border-radius:10px}
-#toolBar{display:flex;gap:1px;padding:4px 6px;align-items:stretch;font-size:12px;overflow-x:auto;background:linear-gradient(#2b2b2f,#202024);border-bottom:1px solid var(--border)}
+#toolBar{display:flex;gap:1px;padding:4px 0;align-items:stretch;font-size:12px;background:linear-gradient(#2b2b2f,#202024);border-bottom:1px solid var(--border);width:100%}
 .tool-group{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 8px 0px;border-right:1px solid var(--border);align-self:stretch}
 .tool-group:last-child{border-right:none}
+.tool-group:nth-child(6){min-width:280px}
+.tool-group.push-right{margin-left:auto}
+.tool-group.push-right select{max-width:80px}
+.tool-group.push-right input[type="number"]{max-width:50px}
+.text-style-btn{min-width:28px;height:24px;padding:0 4px;font-size:12px;font-weight:bold}
+.text-style-btn.active{background:var(--accent-green);color:#0b1c10}
 .tool-row{display:flex;gap:4px;justify-content:center;align-items:center;flex-wrap:wrap}
 .group-label{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:0.5px;text-align:center;line-height:1}
 .tool-btn{min-width:32px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:3px;border:1px solid transparent;background:transparent;color:var(--text);font-size:16px;padding:0 6px;cursor:pointer}
@@ -104,6 +110,16 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 .modal-footer{display:flex; justify-content:flex-end; gap:8px; margin-top:12px}
 @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
 @keyframes slideOut{from{transform:translateX(0);opacity:1}to{transform:translateX(100%);opacity:0}}
+#textMenu{display:none;position:fixed;top:90px;left:50%;transform:translateX(-50%);background:rgba(37,37,38,0.95);backdrop-filter:blur(5px);border:1px solid var(--border);border-radius:8px;padding:12px 16px;gap:12px;align-items:center;font-size:13px;z-index:100;box-shadow:0 8px 20px rgba(0,0,0,0.5);flex-wrap:wrap;max-width:90%}
+#textMenu.active{display:flex}
+#textMenu select,#textMenu input[type="number"]{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:6px 10px;font-size:13px}
+#textMenu select{max-width:130px}
+#textMenu input[type="number"]{width:70px}
+#textMenu label{color:#cfd2da;font-size:12px;white-space:nowrap}
+.text-menu-group{display:flex;gap:6px;align-items:center}
+.text-style-btn{min-width:28px;height:24px;padding:0 4px;font-size:12px;font-weight:bold;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:4px;cursor:pointer}
+.text-style-btn:hover{background:#3a3a3a}
+.text-style-btn.active{background:var(--accent-green);color:#0b1c10}
 </style>
 </head>
 <body>
@@ -162,9 +178,10 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         <button class="tool-btn" id="btnBgToggle" title="Background: White" onclick="toggleBackground()">▦</button>
         <button class="tool-btn" id="btnRotate" title="Rotate Selection" onclick="openRotateMenu(event)" disabled>↻</button>
         <button class="tool-btn" id="btnFlip" title="Flip Selection" onclick="openFlipMenu(event)" disabled>⇄</button>
+        <button class="tool-btn" id="btnRoundCorners" title="Round Corners" onclick="applyRoundCornersToSelection()" disabled>⬛</button>
+        <button class="tool-btn" id="btnOpacity" title="Opacity" onclick="applyOpacityToSelection()" disabled>◐</button>
         <button class="tool-btn" id="btnBlur" title="Blur" onclick="applyBlurToSelection()">💨</button>
         <button class="tool-btn" id="btnBgRemover" title="Remove Background" onclick="removeBackground()">🗑️</button>
-        <button class="tool-btn" id="btnAiUpscale" title="AI Upscale" onclick="openAiUpscaleDialog()">✨</button>
       </div>
     </div>
     <div class="tool-group">
@@ -215,18 +232,32 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       </div>
     </div>
     <div class="tool-group">
-      <div class="group-label">Text</div>
-      <div class="tool-row">
-        <select id="fontSelect"><option>Arial</option><option>Verdana</option><option>Times New Roman</option></select>
-        <input type="number" id="fontSize" value="20" style="width:70px">
-      </div>
-    </div>
-    <div class="tool-group">
       <div class="group-label">Zoom</div>
       <div class="tool-row">
         <button class="tool-btn" onclick="zoomIn()" title="Zoom In">＋</button>
         <button class="tool-btn" onclick="zoomOut()" title="Zoom Out">－</button>
       </div>
+    </div>
+  </div>
+  <div id="textMenu">
+    <div class="text-menu-group">
+      <label>Font:</label>
+      <select id="fontSelect" onchange="handleFontChange()"><option>Arial</option><option>Verdana</option><option>Times New Roman</option></select>
+    </div>
+    <div class="text-menu-group">
+      <label>Size:</label>
+      <input type="number" id="fontSize" value="20" onchange="handleFontSizeChange()">
+    </div>
+    <div class="text-menu-group">
+      <button class="text-style-btn" id="btnBold" title="Bold" onclick="toggleTextBold()" onmousedown="event.preventDefault()">B</button>
+      <button class="text-style-btn" id="btnItalic" title="Italic" onclick="toggleTextItalic()" onmousedown="event.preventDefault()">I</button>
+      <button class="text-style-btn" id="btnUnderline" title="Underline" onclick="toggleTextUnderline()" onmousedown="event.preventDefault()">U</button>
+      <button class="text-style-btn" id="btnStrike" title="Strikethrough" onclick="toggleTextStrike()" onmousedown="event.preventDefault()">S</button>
+    </div>
+    <div class="text-menu-group">
+      <button class="text-style-btn" title="Align Left" onclick="setTextAlign('left')" onmousedown="event.preventDefault()">☰</button>
+      <button class="text-style-btn" title="Align Center" onclick="setTextAlign('center')" onmousedown="event.preventDefault()">☰</button>
+      <button class="text-style-btn" title="Align Right" onclick="setTextAlign('right')" onmousedown="event.preventDefault()">☰</button>
     </div>
   </div>
 </div>
@@ -285,6 +316,11 @@ let shapePoints=[];
 let gradientBrushState = { phase: 'sample', info: null };
 let textEditorEl=null;
 let copiedInsert=null;
+let textBold=false;
+let textItalic=false;
+let textUnderline=false;
+let textStrike=false;
+let textAlign='left';
 
 function resetGradientBrushState(){
   gradientBrushState = { phase: 'sample', info: null };
@@ -586,11 +622,21 @@ function setTool(t){
     resetGradientBrushState();
   }
   updateActiveToolButton();
+  updateTextMenu();
 }
 function updateActiveToolButton(){
   document.querySelectorAll('#toolBar .tool-btn').forEach(btn=>btn.classList.remove('active'));
   const btn=document.querySelector(`#toolBar .tool-btn[data-tool="${tool}"]`);
   if(btn) btn.classList.add('active');
+}
+
+function updateTextMenu(){
+  const textMenu = document.getElementById('textMenu');
+  if(tool === 'text'){
+    textMenu.classList.add('active');
+  } else {
+    textMenu.classList.remove('active');
+  }
 }
 
 function openLayerContextMenu(e, index, el){
@@ -2797,6 +2843,8 @@ function updateSelectionButtons(){
   const btnFlip = document.getElementById('btnFlip');
   const btnCrop = document.getElementById('btnCropSelection');
   const btnResizeSkew = document.getElementById('btnResizeSkew');
+  const btnRoundCorners = document.getElementById('btnRoundCorners');
+  const btnOpacity = document.getElementById('btnOpacity');
 
   if(btnRotate) btnRotate.disabled = false;
   if(btnFlip) btnFlip.disabled = false;
@@ -2804,9 +2852,11 @@ function updateSelectionButtons(){
   if(btnCrop) btnCrop.disabled = false;
 
   if(btnResizeSkew) btnResizeSkew.disabled = false;
+  if(btnRoundCorners) btnRoundCorners.disabled = false;
+  if(btnOpacity) btnOpacity.disabled = false;
 
    const needsSelection = !hasSelection;
-   [btnRotate, btnFlip, btnCrop, btnResizeSkew].forEach(btn=>{
+   [btnRotate, btnFlip, btnCrop, btnResizeSkew, btnRoundCorners, btnOpacity].forEach(btn=>{
      if(!btn) return;
      btn.classList.toggle('needs-selection', needsSelection);
    });
@@ -2926,6 +2976,80 @@ const customPickers=document.querySelectorAll('.custom-color-picker');
 customPickers.forEach(c => c.classList.add('active'));
 
 
+function toggleTextBold(){
+  textBold = !textBold;
+  const btn = document.getElementById('btnBold');
+  if(btn) btn.classList.toggle('active', textBold);
+  if(textEditorEl) textEditorEl.style.fontWeight = textBold ? 'bold' : 'normal';
+}
+
+function toggleTextItalic(){
+  textItalic = !textItalic;
+  const btn = document.getElementById('btnItalic');
+  if(btn) btn.classList.toggle('active', textItalic);
+  if(textEditorEl) textEditorEl.style.fontStyle = textItalic ? 'italic' : 'normal';
+}
+
+function toggleTextUnderline(){
+  textUnderline = !textUnderline;
+  const btn = document.getElementById('btnUnderline');
+  if(btn) btn.classList.toggle('active', textUnderline);
+  if(textEditorEl) textEditorEl.style.textDecoration = textUnderline ? 'underline' : 'none';
+}
+function toggleTextUnderline(){
+  textUnderline = !textUnderline;
+  const btn = document.getElementById('btnUnderline');
+  if(btn) btn.classList.toggle('active', textUnderline);
+  if(textEditorEl) updateTextDecoration();
+}
+
+function toggleTextStrike(){
+  textStrike = !textStrike;
+  const btn = document.getElementById('btnStrike');
+  if(btn) btn.classList.toggle('active', textStrike);
+  if(textEditorEl) updateTextDecoration();
+}
+
+function updateTextDecoration(){
+  if(!textEditorEl) return;
+  let decoration = 'none';
+  if(textUnderline && textStrike) decoration = 'underline line-through';
+  else if(textUnderline) decoration = 'underline';
+  else if(textStrike) decoration = 'line-through';
+  textEditorEl.style.textDecoration = decoration;
+}
+
+function setTextAlign(align){
+  textAlign = align;
+  const alignBtns = document.querySelectorAll('.text-menu-group:last-child .text-style-btn');
+  alignBtns.forEach((btn, idx) => {
+    const alignValues = ['left', 'center', 'right'];
+    btn.classList.toggle('active', alignValues[idx] === align);
+  });
+  if(textEditorEl) textEditorEl.style.textAlign = align;
+}
+
+function handleFontChange(){
+  if(textEditorEl){
+    const fontSelect = document.getElementById('fontSelect');
+    textEditorEl.style.fontFamily = fontSelect.value;
+    setTimeout(() => {
+      if(textEditorEl) textEditorEl.focus();
+    }, 0);
+  }
+}
+
+function handleFontSizeChange(){
+  if(textEditorEl){
+    const fontSizeInput = document.getElementById('fontSize');
+    textEditorEl.style.fontSize = fontSizeInput.value + 'px';
+    setTimeout(() => {
+      if(textEditorEl) textEditorEl.focus();
+    }, 0);
+  }
+}
+
+
 function createTextEditor(pos){
   if(textEditorEl) return;
   const applied=getAppliedScale();
@@ -2945,12 +3069,29 @@ function createTextEditor(pos){
   div.style.top=cssTop+'px';
   div.style.fontFamily=fontFamily;
   div.style.fontSize=fontSize+'px';
+  div.style.fontWeight=textBold ? 'bold' : 'normal';
+  div.style.fontStyle=textItalic ? 'italic' : 'normal';
+  let decoration = 'none';
+  if(textUnderline && textStrike) decoration = 'underline line-through';
+  else if(textUnderline) decoration = 'underline';
+  else if(textStrike) decoration = 'line-through';
+  div.style.textDecoration=decoration;
+  div.style.textAlign=textAlign;
   div.style.lineHeight='1.2';
   div.style.color=color;
   div.dataset.canvasLeftBase = String(leftBase);
   div.dataset.canvasTopBase  = String(topBase);
 
-  div.addEventListener('blur', ()=> finalizeTextEditor(true));
+  div.addEventListener('blur', ()=>{
+    const textMenu = document.getElementById('textMenu');
+    setTimeout(() => {
+      if(textMenu && textMenu.contains(document.activeElement)){
+        div.focus();
+      } else {
+        finalizeTextEditor(true);
+      }
+    }, 0);
+  });
   div.addEventListener('keydown', (ev)=>{
     if(ev.key==='Escape'){
       ev.preventDefault(); finalizeTextEditor(false);
@@ -2996,6 +3137,10 @@ function finalizeTextEditor(commit){
   const cssFontSize = parseFloat(el.style.fontSize||'20');
   const fontSize = cssFontSize / applied; // scale down so on-canvas matches current zoom
   const color = el.style.color || '#000';
+  const fontWeight = el.style.fontWeight || 'normal';
+  const fontStyle = el.style.fontStyle || 'normal';
+  const textDecoration = el.style.textDecoration || 'none';
+  const textAlign = el.style.textAlign || 'left';
 
   const off=document.createElement('canvas');
   off.width=w; off.height=h;
@@ -3004,13 +3149,27 @@ function finalizeTextEditor(commit){
     octx.clearRect(0,0,w,h);
     octx.fillStyle=color;
     octx.textBaseline='top';
-    octx.font=`${fontSize}px ${fontFamily}`;
+    octx.textAlign=textAlign;
+    octx.font=`${fontStyle} ${fontWeight} ${fontSize}px ${fontFamily}`;
     const lineHeight = fontSize * 1.2;
     const lines = text.split(/\r?\n/);
     let y=0;
+    const alignX = textAlign === 'center' ? w/2 : (textAlign === 'right' ? w : 0);
     for(const line of lines){
-
-      octx.fillText(line, 0, y);
+      octx.fillText(line, alignX, y);
+      
+      // Handle underline and strikethrough
+      const hasUnderline = textDecoration.includes('underline');
+      const hasStrike = textDecoration.includes('line-through');
+      const lineWidth = octx.measureText(line).width;
+      const lineX = textAlign === 'center' ? alignX - lineWidth/2 : (textAlign === 'right' ? alignX - lineWidth : 0);
+      
+      if(hasUnderline){
+        octx.fillRect(lineX, y + fontSize * 0.9, lineWidth, 1);
+      }
+      if(hasStrike){
+        octx.fillRect(lineX, y + fontSize * 0.5, lineWidth, 1);
+      }
       y += lineHeight;
       if(y>h+4) break;
     }
@@ -3139,6 +3298,170 @@ function computeActiveInsertBBox(sel){
   return {minX, minY, maxX, maxY};
 }
 
+
+function applyOpacityToSelection(){
+  if(!activeInsert){ notifyNeedSelection(); return; }
+
+  const sel = activeInsert;
+  const originalImg = document.createElement('canvas');
+  originalImg.width = sel.img.width;
+  originalImg.height = sel.img.height;
+  const origCtx = originalImg.getContext('2d');
+  origCtx.drawImage(sel.img, 0, 0);
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Opacity</h3>
+    <div class="form-row">
+      <label>Opacity Level</label>
+      <input id="opacity-slider" type="range" min="0" max="100" value="100" step="1">
+      <span id="opacity-value">100</span>%
+    </div>
+    <div class="muted">Adjust the slider to preview opacity.</div>
+    <div class="modal-footer">
+      <button id="opacity-cancel">Cancel</button>
+      <button id="opacity-apply" class="active">Apply</button>
+    </div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  const slider = modal.querySelector('#opacity-slider');
+  const valueDisplay = modal.querySelector('#opacity-value');
+
+  function applyLiveOpacity(opacityPercent){
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = originalImg.width;
+    tempCanvas.height = originalImg.height;
+    const tempCtx = tempCanvas.getContext('2d');
+    
+    // Set global alpha and draw the original image
+    tempCtx.globalAlpha = opacityPercent / 100;
+    tempCtx.drawImage(originalImg, 0, 0);
+    tempCtx.globalAlpha = 1;
+    
+    activeInsert.img = tempCanvas;
+    redraw();
+  }
+
+  // Apply initial preview
+  applyLiveOpacity(100);
+
+  slider.addEventListener('input', (e)=>{
+    const opacityPercent = parseInt(e.target.value);
+    valueDisplay.textContent = opacityPercent;
+    applyLiveOpacity(opacityPercent);
+  });
+
+  function close(restore){
+    if(restore){
+      activeInsert.img = originalImg;
+      redraw();
+    }
+    backdrop.remove();
+  }
+
+  backdrop.addEventListener('click', (e)=>{ if(e.target === backdrop) close(true); });
+  modal.querySelector('#opacity-cancel').addEventListener('click', ()=>close(true));
+  modal.querySelector('#opacity-apply').addEventListener('click', ()=>close(false));
+  modal.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){ e.preventDefault(); close(true); }
+    if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); close(false); }
+  });
+}
+
+function applyRoundCornersToSelection(){
+  if(!activeInsert){ notifyNeedSelection(); return; }
+
+  const sel = activeInsert;
+  const originalImg = document.createElement('canvas');
+  originalImg.width = sel.img.width;
+  originalImg.height = sel.img.height;
+  const origCtx = originalImg.getContext('2d');
+  origCtx.drawImage(sel.img, 0, 0);
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Round Corners</h3>
+    <div class="form-row">
+      <label>Corner Radius</label>
+      <input id="radius-slider" type="range" min="0" max="100" value="20" step="1">
+      <span id="radius-value">20</span> px
+    </div>
+    <div class="muted">Adjust the slider to preview rounded corners.</div>
+    <div class="modal-footer">
+      <button id="radius-cancel">Cancel</button>
+      <button id="radius-apply" class="active">Apply</button>
+    </div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  const slider = modal.querySelector('#radius-slider');
+  const valueDisplay = modal.querySelector('#radius-value');
+
+  function applyLiveRoundCorners(radius){
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = originalImg.width;
+    tempCanvas.height = originalImg.height;
+    const tempCtx = tempCanvas.getContext('2d');
+    
+    // Create rounded rectangle clipping path
+    const w = tempCanvas.width;
+    const h = tempCanvas.height;
+    const r = Math.min(radius, Math.min(w, h) / 2);
+    
+    tempCtx.beginPath();
+    tempCtx.moveTo(r, 0);
+    tempCtx.lineTo(w - r, 0);
+    tempCtx.arcTo(w, 0, w, r, r);
+    tempCtx.lineTo(w, h - r);
+    tempCtx.arcTo(w, h, w - r, h, r);
+    tempCtx.lineTo(r, h);
+    tempCtx.arcTo(0, h, 0, h - r, r);
+    tempCtx.lineTo(0, r);
+    tempCtx.arcTo(0, 0, r, 0, r);
+    tempCtx.closePath();
+    tempCtx.clip();
+    
+    // Draw original image with rounded corners
+    tempCtx.drawImage(originalImg, 0, 0);
+    
+    activeInsert.img = tempCanvas;
+    redraw();
+  }
+
+  // Apply initial preview
+  applyLiveRoundCorners(20);
+
+  slider.addEventListener('input', (e)=>{
+    const radius = parseInt(e.target.value);
+    valueDisplay.textContent = radius;
+    applyLiveRoundCorners(radius);
+  });
+
+  function close(restore){
+    if(restore){
+      activeInsert.img = originalImg;
+      redraw();
+    }
+    backdrop.remove();
+  }
+
+  backdrop.addEventListener('click', (e)=>{ if(e.target === backdrop) close(true); });
+  modal.querySelector('#radius-cancel').addEventListener('click', ()=>close(true));
+  modal.querySelector('#radius-apply').addEventListener('click', ()=>close(false));
+  modal.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){ e.preventDefault(); close(true); }
+    if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); close(false); }
+  });
+}
 
 function applyBlurToSelection(){
   const hasSelection = !!activeInsert;
