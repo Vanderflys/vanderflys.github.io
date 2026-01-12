@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Paint Pro</title>
-<link rel="icon" href="../logo.png">
+<link rel="icon" href="data:,">
 <style>
 :root{--bg:#1e1e1e;--panel:#252526;--panel2:#2d2d30;--border:#3c3c3c;--accent:#0078d4;--accent-green:#2fa56a;--text:#fff}
 *{box-sizing:border-box}
@@ -11,10 +11,10 @@ body{margin:0;font-family:"Segoe UI",system-ui;background:linear-gradient(120deg
 button,select,input{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:6px 10px;cursor:pointer;font-size:13px;}
 button:hover{background:#3a3a3a}
 button.active{background:var(--accent-green); color:#0b1c10;}
-#ribbon{background:linear-gradient(#2b2b2f,#202024);border-bottom:1px solid var(--border)}
-#menuBar{display:flex;gap:18px;padding:8px 14px;font-size:14.5px;align-items:center;justify-content:flex-start}
-.menu-icons{display:flex;gap:8px;align-items:center;margin-left:6px}
-.icon-btn{width:34px;height:30px;display:flex;align-items:center;justify-content:center;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:0;font-size:17px;cursor:pointer}
+#ribbon{background:linear-gradient(#2b2b2f,#202024);border-bottom:1px solid var(--border);display:flex;flex-direction:column}
+#menuBar{display:flex;gap:15px;padding:6px 12px;font-size:13px;align-items:center;justify-content:flex-start}
+.menu-icons{display:flex;gap:6px;align-items:center;margin-left:5px}
+.icon-btn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:0;font-size:16px;cursor:pointer}
 .icon-btn:hover{background:#3a3a3a}
 .menu{cursor:pointer;position:relative}
 .menu:hover{color:#aad7ff}
@@ -23,15 +23,18 @@ button.active{background:var(--accent-green); color:#0b1c10;}
 .dropdown div{padding:6px 12px}
 .dropdown div:hover{background:var(--accent)}
 .dropdown .disabled{opacity:0.5; pointer-events:none}
-/* Larger, rounded layer context menu that overlaps the layers panel */
-.dropdown.layer-menu{position:fixed; display:block; width:290px; border-radius:10px; font-size:15.5px; padding:7px 9px; box-shadow:0 8px 24px rgba(0,0,0,0.5); z-index:10000}
-.dropdown.layer-menu div{padding:9px 14px}
-/* Hover styling specific to the layer menu: lighter gray + rounded corners */
-.dropdown.layer-menu div:hover{background:#3a3a3f; border-radius:8px}
-#toolBar{display:flex;gap:1px;padding:5px 7px;align-items:stretch;font-size:1rem;overflow-x:auto;background:linear-gradient(#2b2b2f,#202024);border-bottom:1px solid var(--border)}
-.tool-group{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 8px 0px;border-right:1px solid var(--border);align-self:stretch}
+.dropdown.layer-menu{position:fixed; display:block; width:240px; border-radius:8px; font-size:13px; padding:6px 8px; box-shadow:0 8px 20px rgba(0,0,0,0.5); z-index:10000}
+.dropdown.layer-menu div{padding:8px 12px}
+.dropdown.layer-menu div:hover{background:#3a3a3f; border-radius:10px}
+#toolBar{display:flex;gap:1px;padding:4px 0;align-items:stretch;font-size:12px;background:linear-gradient(#2b2b2f,#202024);border-bottom:1px solid var(--border);width:100%}
+.tool-group{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 8px 0px;border-right:1px solid var(--border);align-self:stretch}
 .tool-group:last-child{border-right:none}
-.tool-row{display:flex;gap:5px;justify-content:center;align-items:center;flex-wrap:wrap}
+.tool-group.push-right{margin-left:auto}
+.tool-group.push-right select{max-width:80px}
+.tool-group.push-right input[type="number"]{max-width:50px}
+.text-style-btn{min-width:28px;height:24px;padding:0 4px;font-size:12px;font-weight:bold}
+.text-style-btn.active{background:var(--accent-green);color:#0b1c10}
+.tool-row{display:flex;gap:4px;justify-content:center;align-items:center;flex-wrap:wrap}
 .group-label{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:0.5px;text-align:center;line-height:1}
 .tool-btn{min-width:32px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:3px;border:1px solid transparent;background:transparent;color:var(--text);font-size:16px;padding:0 6px;cursor:pointer}
 .tool-btn:hover{background:rgba(255,255,255,0.1)}
@@ -104,6 +107,18 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 .form-row input[type="number"]{width:100px}
 .modal .muted{font-size:11px; color:#aab0b6}
 .modal-footer{display:flex; justify-content:flex-end; gap:8px; margin-top:12px}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideOut{from{transform:translateX(0);opacity:1}to{transform:translateX(100%);opacity:0}}
+#textMenu{display:none;position:fixed;top:90px;left:50%;transform:translateX(-50%);background:rgba(37,37,38,0.95);backdrop-filter:blur(5px);border:1px solid var(--border);border-radius:8px;padding:12px 16px;gap:12px;align-items:center;font-size:13px;z-index:100;box-shadow:0 8px 20px rgba(0,0,0,0.5);flex-wrap:wrap;max-width:90%}
+#textMenu.active{display:flex}
+#textMenu select,#textMenu input[type="number"]{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:6px 10px;font-size:13px}
+#textMenu select{max-width:130px}
+#textMenu input[type="number"]{width:70px}
+#textMenu label{color:#cfd2da;font-size:12px;white-space:nowrap}
+.text-menu-group{display:flex;gap:6px;align-items:center}
+.text-style-btn{min-width:28px;height:24px;padding:0 4px;font-size:12px;font-weight:bold;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:4px;cursor:pointer}
+.text-style-btn:hover{background:#3a3a3a}
+.text-style-btn.active{background:var(--accent-green);color:#0b1c10}
 </style>
 </head>
 <body>
@@ -162,6 +177,9 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         <button class="tool-btn" id="btnBgToggle" title="Background: White" onclick="toggleBackground()">▦</button>
         <button class="tool-btn" id="btnRotate" title="Rotate Selection" onclick="openRotateMenu(event)" disabled>↻</button>
         <button class="tool-btn" id="btnFlip" title="Flip Selection" onclick="openFlipMenu(event)" disabled>⇄</button>
+        <button class="tool-btn" id="btnRoundCorners" title="Round Corners" onclick="applyRoundCornersToSelection()" disabled>⬛</button>
+        <button class="tool-btn" id="btnOpacity" title="Opacity" onclick="applyOpacityToSelection()" disabled>◐</button>
+        <button class="tool-btn" id="btnBlur" title="Blur" onclick="applyBlurToSelection()">💨</button>
         <button class="tool-btn" id="btnBgRemover" title="Remove Background" onclick="removeBackground()">🗑️</button>
       </div>
     </div>
@@ -210,13 +228,6 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       <div class="group-label">Colors</div>
       <div class="tool-row">
         <div class="color-palette" id="colorPalette"></div>
-      </div>
-    </div>
-    <div class="tool-group">
-      <div class="group-label">Text</div>
-      <div class="tool-row">
-        <select id="fontSelect"><option>Arial</option><option>Verdana</option><option>Times New Roman</option></select>
-        <input type="number" id="fontSize" value="20" style="width:60px">
       </div>
     </div>
     <div class="tool-group">
@@ -301,10 +312,163 @@ let insertHandle=null;
 let insertStart={};
 let brushOpacity=1;
 let shapePoints=[];
-// Live text editor overlay state
-let textEditorEl=null; // active contentEditable div when typing
-// Selection copy buffer
-let copiedInsert=null; // {canvas, w, h}
+let gradientBrushState = { phase: 'sample', info: null };
+let textEditorEl=null;
+let copiedInsert=null;
+let textBold=false;
+let textItalic=false;
+let textUnderline=false;
+let textStrike=false;
+let textAlign='left';
+
+function resetGradientBrushState(){
+  gradientBrushState = { phase: 'sample', info: null };
+}
+
+function clamp(v, min, max){
+  return Math.max(min, Math.min(max, v));
+}
+
+function toRgbCss(rgb){
+  const r = clamp(Math.round(rgb[0] || 0), 0, 255);
+  const g = clamp(Math.round(rgb[1] || 0), 0, 255);
+  const b = clamp(Math.round(rgb[2] || 0), 0, 255);
+  return `rgb(${r},${g},${b})`;
+}
+
+function computeAverageColorFromImageData(imgData, x0, y0, x1, y1){
+  const w = imgData.width;
+  const h = imgData.height;
+  const data = imgData.data;
+  const sx = clamp(Math.floor(x0), 0, w);
+  const sy = clamp(Math.floor(y0), 0, h);
+  const ex = clamp(Math.ceil(x1), 0, w);
+  const ey = clamp(Math.ceil(y1), 0, h);
+  let r=0, g=0, b=0, count=0;
+  for(let y=sy; y<ey; y++){
+    let idx = (y*w + sx) * 4;
+    for(let x=sx; x<ex; x++){
+      const a = data[idx+3];
+      if(a > 0){
+        r += data[idx];
+        g += data[idx+1];
+        b += data[idx+2];
+        count++;
+      }
+      idx += 4;
+    }
+  }
+  if(count === 0) return null;
+  return [r/count, g/count, b/count];
+}
+
+function buildCompositeCanvasForSampling(){
+  const c = document.createElement('canvas');
+  c.width = main.width;
+  c.height = main.height;
+  const cctx = c.getContext('2d', { willReadFrequently: true });
+  cctx.setTransform(1,0,0,1,0,0);
+  cctx.imageSmoothingEnabled = false;
+  if(backgroundMode === 'white'){
+    cctx.fillStyle = 'white';
+    cctx.fillRect(0, 0, c.width, c.height);
+  } else {
+    cctx.clearRect(0, 0, c.width, c.height);
+  }
+  layers.forEach(l=>{ if(l.visible) cctx.drawImage(l.canvas, 0, 0); });
+  if(activeInsert){
+    drawActiveInsert(cctx);
+  }
+  return c;
+}
+
+function extractLinearGradientFromPolygon(points){
+  if(!points || points.length < 3) return null;
+
+  let minX = points[0][0], maxX = points[0][0];
+  let minY = points[0][1], maxY = points[0][1];
+  for(const p of points){
+    minX = Math.min(minX, p[0]);
+    maxX = Math.max(maxX, p[0]);
+    minY = Math.min(minY, p[1]);
+    maxY = Math.max(maxY, p[1]);
+  }
+  const sx = clamp(Math.floor(minX), 0, main.width);
+  const sy = clamp(Math.floor(minY), 0, main.height);
+  const ex = clamp(Math.ceil(maxX), 0, main.width);
+  const ey = clamp(Math.ceil(maxY), 0, main.height);
+  const bw = Math.max(1, ex - sx);
+  const bh = Math.max(1, ey - sy);
+  if(bw < 2 && bh < 2) return null;
+
+  const composite = buildCompositeCanvasForSampling();
+
+  const off = document.createElement('canvas');
+  off.width = bw;
+  off.height = bh;
+  const octx = off.getContext('2d', { willReadFrequently: true });
+  octx.imageSmoothingEnabled = false;
+  octx.clearRect(0, 0, bw, bh);
+  octx.save();
+  octx.beginPath();
+  octx.moveTo(points[0][0] - sx, points[0][1] - sy);
+  for(let i=1;i<points.length;i++){
+    octx.lineTo(points[i][0] - sx, points[i][1] - sy);
+  }
+  octx.closePath();
+  octx.clip();
+  octx.drawImage(composite, -sx, -sy);
+  octx.restore();
+
+  const imgData = octx.getImageData(0, 0, bw, bh);
+  const horizontal = bw >= bh;
+  const stripSize = clamp(Math.round((horizontal ? bw : bh) * 0.08), 2, 24);
+
+  let c0 = null;
+  let c1 = null;
+  if(horizontal){
+    c0 = computeAverageColorFromImageData(imgData, 0, 0, stripSize, bh);
+    c1 = computeAverageColorFromImageData(imgData, bw - stripSize, 0, bw, bh);
+  } else {
+    c0 = computeAverageColorFromImageData(imgData, 0, 0, bw, stripSize);
+    c1 = computeAverageColorFromImageData(imgData, 0, bh - stripSize, bw, bh);
+  }
+
+  const overall = computeAverageColorFromImageData(imgData, 0, 0, bw, bh) || [0,0,0];
+  if(!c0) c0 = c1 || overall;
+  if(!c1) c1 = c0 || overall;
+
+  const midX = sx + bw/2;
+  const midY = sy + bh/2;
+  const info = {
+    x0: horizontal ? sx : midX,
+    y0: horizontal ? midY : sy,
+    x1: horizontal ? (sx + bw) : midX,
+    y1: horizontal ? midY : (sy + bh),
+    c0: toRgbCss(c0),
+    c1: toRgbCss(c1)
+  };
+  return info;
+}
+
+function makeGradientBrushStrokeStyle(ctx){
+  const info = gradientBrushState?.info;
+  if(!info) return document.getElementById('color').value;
+  const g = ctx.createLinearGradient(info.x0, info.y0, info.x1, info.y1);
+  g.addColorStop(0, info.c0);
+  g.addColorStop(1, info.c1);
+  return g;
+}
+
+function updateCanvasWrapBackgroundCenter(){
+  if(!canvasWrap || !main) return;
+  const wrapRect = canvasWrap.getBoundingClientRect();
+  const canvasRect = main.getBoundingClientRect();
+  const cx = (canvasRect.left - wrapRect.left) + (canvasRect.width / 2);
+  const cy = (canvasRect.top - wrapRect.top) + (canvasRect.height / 2);
+  canvasWrap.style.setProperty('--bg-cx', cx + 'px');
+  canvasWrap.style.setProperty('--bg-cy', cy + 'px');
+}
 
 
 function createLayer(name=''){const c=document.createElement('canvas');c.width=main.width;c.height=main.height; const ctx=c.getContext('2d', { willReadFrequently: true }); ctx.clearRect(0,0,c.width,c.height); return {canvas:c,ctx:ctx,visible:true,name:name};}
@@ -450,14 +614,30 @@ function reorderLayers(fromIndex, targetIndex, insertAfter){
   redraw();
   saveState();
 }
-function setTool(t){tool=t; updateActiveToolButton();}
+function setTool(t){
+  const prev = tool;
+  tool=t;
+  if(t==='gradbrush' && prev!==t){
+    resetGradientBrushState();
+  }
+  updateActiveToolButton();
+  updateTextMenu();
+}
 function updateActiveToolButton(){
   document.querySelectorAll('#toolBar .tool-btn').forEach(btn=>btn.classList.remove('active'));
   const btn=document.querySelector(`#toolBar .tool-btn[data-tool="${tool}"]`);
   if(btn) btn.classList.add('active');
 }
 
-// ---- Layer Context Menu ----
+function updateTextMenu(){
+  const textMenu = document.getElementById('textMenu');
+  if(tool === 'text'){
+    textMenu.classList.add('active');
+  } else {
+    textMenu.classList.remove('active');
+  }
+}
+
 function openLayerContextMenu(e, index, el){
   e.stopPropagation();
   closeAllContextMenus();
@@ -2662,7 +2842,9 @@ function updateSelectionButtons(){
   const btnFlip = document.getElementById('btnFlip');
   const btnCrop = document.getElementById('btnCropSelection');
   const btnResizeSkew = document.getElementById('btnResizeSkew');
-  // Keep rotate/flip enabled to show notifyNeedSelection when clicked
+  const btnRoundCorners = document.getElementById('btnRoundCorners');
+  const btnOpacity = document.getElementById('btnOpacity');
+
   if(btnRotate) btnRotate.disabled = false;
   if(btnFlip) btnFlip.disabled = false;
 
@@ -2788,10 +2970,85 @@ opacitySlider.addEventListener('input', ()=>{ brushOpacity=parseFloat(opacitySli
 
 updateBrushPreview();
 
-// Set initial custom picker as active
-document.querySelectorAll('.custom-color-picker').forEach(c => c.classList.add('active'));
 
-// ---- Live Text Editor Implementation ----
+const customPickers=document.querySelectorAll('.custom-color-picker');
+customPickers.forEach(c => c.classList.add('active'));
+
+
+function toggleTextBold(){
+  textBold = !textBold;
+  const btn = document.getElementById('btnBold');
+  if(btn) btn.classList.toggle('active', textBold);
+  if(textEditorEl) textEditorEl.style.fontWeight = textBold ? 'bold' : 'normal';
+}
+
+function toggleTextItalic(){
+  textItalic = !textItalic;
+  const btn = document.getElementById('btnItalic');
+  if(btn) btn.classList.toggle('active', textItalic);
+  if(textEditorEl) textEditorEl.style.fontStyle = textItalic ? 'italic' : 'normal';
+}
+
+function toggleTextUnderline(){
+  textUnderline = !textUnderline;
+  const btn = document.getElementById('btnUnderline');
+  if(btn) btn.classList.toggle('active', textUnderline);
+  if(textEditorEl) textEditorEl.style.textDecoration = textUnderline ? 'underline' : 'none';
+}
+function toggleTextUnderline(){
+  textUnderline = !textUnderline;
+  const btn = document.getElementById('btnUnderline');
+  if(btn) btn.classList.toggle('active', textUnderline);
+  if(textEditorEl) updateTextDecoration();
+}
+
+function toggleTextStrike(){
+  textStrike = !textStrike;
+  const btn = document.getElementById('btnStrike');
+  if(btn) btn.classList.toggle('active', textStrike);
+  if(textEditorEl) updateTextDecoration();
+}
+
+function updateTextDecoration(){
+  if(!textEditorEl) return;
+  let decoration = 'none';
+  if(textUnderline && textStrike) decoration = 'underline line-through';
+  else if(textUnderline) decoration = 'underline';
+  else if(textStrike) decoration = 'line-through';
+  textEditorEl.style.textDecoration = decoration;
+}
+
+function setTextAlign(align){
+  textAlign = align;
+  const alignBtns = document.querySelectorAll('.text-menu-group:last-child .text-style-btn');
+  alignBtns.forEach((btn, idx) => {
+    const alignValues = ['left', 'center', 'right'];
+    btn.classList.toggle('active', alignValues[idx] === align);
+  });
+  if(textEditorEl) textEditorEl.style.textAlign = align;
+}
+
+function handleFontChange(){
+  if(textEditorEl){
+    const fontSelect = document.getElementById('fontSelect');
+    textEditorEl.style.fontFamily = fontSelect.value;
+    setTimeout(() => {
+      if(textEditorEl) textEditorEl.focus();
+    }, 0);
+  }
+}
+
+function handleFontSizeChange(){
+  if(textEditorEl){
+    const fontSizeInput = document.getElementById('fontSize');
+    textEditorEl.style.fontSize = fontSizeInput.value + 'px';
+    setTimeout(() => {
+      if(textEditorEl) textEditorEl.focus();
+    }, 0);
+  }
+}
+
+
 function createTextEditor(pos){
   if(textEditorEl) return;
   const applied=getAppliedScale();
@@ -2823,8 +3080,17 @@ function createTextEditor(pos){
   div.style.color=color;
   div.dataset.canvasLeftBase = String(leftBase);
   div.dataset.canvasTopBase  = String(topBase);
-  // Finish on blur; cancel on Escape; commit on Ctrl+Enter
-  div.addEventListener('blur', ()=> finalizeTextEditor(true));
+
+  div.addEventListener('blur', ()=>{
+    const textMenu = document.getElementById('textMenu');
+    setTimeout(() => {
+      if(textMenu && textMenu.contains(document.activeElement)){
+        div.focus();
+      } else {
+        finalizeTextEditor(true);
+      }
+    }, 0);
+  });
   div.addEventListener('keydown', (ev)=>{
     if(ev.key==='Escape'){
       ev.preventDefault(); finalizeTextEditor(false);
@@ -2870,7 +3136,11 @@ function finalizeTextEditor(commit){
   const cssFontSize = parseFloat(el.style.fontSize||'20');
   const fontSize = cssFontSize / applied; // scale down so on-canvas matches current zoom
   const color = el.style.color || '#000';
-  // Draw text onto offscreen canvas
+  const fontWeight = el.style.fontWeight || 'normal';
+  const fontStyle = el.style.fontStyle || 'normal';
+  const textDecoration = el.style.textDecoration || 'none';
+  const textAlign = el.style.textAlign || 'left';
+
   const off=document.createElement('canvas');
   off.width=w; off.height=h;
   const octx=off.getContext('2d');
@@ -2885,8 +3155,20 @@ function finalizeTextEditor(commit){
     let y=0;
     const alignX = textAlign === 'center' ? w/2 : (textAlign === 'right' ? w : 0);
     for(const line of lines){
-      // Simple no-wrap draw, since the editor size already wrapped visually
-      octx.fillText(line, 0, y);
+      octx.fillText(line, alignX, y);
+      
+      // Handle underline and strikethrough
+      const hasUnderline = textDecoration.includes('underline');
+      const hasStrike = textDecoration.includes('line-through');
+      const lineWidth = octx.measureText(line).width;
+      const lineX = textAlign === 'center' ? alignX - lineWidth/2 : (textAlign === 'right' ? alignX - lineWidth : 0);
+      
+      if(hasUnderline){
+        octx.fillRect(lineX, y + fontSize * 0.9, lineWidth, 1);
+      }
+      if(hasStrike){
+        octx.fillRect(lineX, y + fontSize * 0.5, lineWidth, 1);
+      }
       y += lineHeight;
       if(y>h+4) break;
     }
@@ -3013,6 +3295,680 @@ function computeActiveInsertBBox(sel){
     if(X<minX) minX=X; if(X>maxX) maxX=X; if(Y<minY) minY=Y; if(Y>maxY) maxY=Y;
   }
   return {minX, minY, maxX, maxY};
+}
+
+
+function applyOpacityToSelection(){
+  if(!activeInsert){ notifyNeedSelection(); return; }
+
+  const sel = activeInsert;
+  const originalImg = document.createElement('canvas');
+  originalImg.width = sel.img.width;
+  originalImg.height = sel.img.height;
+  const origCtx = originalImg.getContext('2d');
+  origCtx.drawImage(sel.img, 0, 0);
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Opacity</h3>
+    <div class="form-row">
+      <label>Opacity Level</label>
+      <input id="opacity-slider" type="range" min="0" max="100" value="100" step="1">
+      <span id="opacity-value">100</span>%
+    </div>
+    <div class="muted">Adjust the slider to preview opacity.</div>
+    <div class="modal-footer">
+      <button id="opacity-cancel">Cancel</button>
+      <button id="opacity-apply" class="active">Apply</button>
+    </div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  const slider = modal.querySelector('#opacity-slider');
+  const valueDisplay = modal.querySelector('#opacity-value');
+
+  function applyLiveOpacity(opacityPercent){
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = originalImg.width;
+    tempCanvas.height = originalImg.height;
+    const tempCtx = tempCanvas.getContext('2d');
+    
+    // Set global alpha and draw the original image
+    tempCtx.globalAlpha = opacityPercent / 100;
+    tempCtx.drawImage(originalImg, 0, 0);
+    tempCtx.globalAlpha = 1;
+    
+    activeInsert.img = tempCanvas;
+    redraw();
+  }
+
+  // Apply initial preview
+  applyLiveOpacity(100);
+
+  slider.addEventListener('input', (e)=>{
+    const opacityPercent = parseInt(e.target.value);
+    valueDisplay.textContent = opacityPercent;
+    applyLiveOpacity(opacityPercent);
+  });
+
+  function close(restore){
+    if(restore){
+      activeInsert.img = originalImg;
+      redraw();
+    }
+    backdrop.remove();
+  }
+
+  backdrop.addEventListener('click', (e)=>{ if(e.target === backdrop) close(true); });
+  modal.querySelector('#opacity-cancel').addEventListener('click', ()=>close(true));
+  modal.querySelector('#opacity-apply').addEventListener('click', ()=>close(false));
+  modal.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){ e.preventDefault(); close(true); }
+    if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); close(false); }
+  });
+}
+
+function applyRoundCornersToSelection(){
+  if(!activeInsert){ notifyNeedSelection(); return; }
+
+  const sel = activeInsert;
+  const originalImg = document.createElement('canvas');
+  originalImg.width = sel.img.width;
+  originalImg.height = sel.img.height;
+  const origCtx = originalImg.getContext('2d');
+  origCtx.drawImage(sel.img, 0, 0);
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Round Corners</h3>
+    <div class="form-row">
+      <label>Corner Radius</label>
+      <input id="radius-slider" type="range" min="0" max="100" value="20" step="1">
+      <span id="radius-value">20</span> px
+    </div>
+    <div class="muted">Adjust the slider to preview rounded corners.</div>
+    <div class="modal-footer">
+      <button id="radius-cancel">Cancel</button>
+      <button id="radius-apply" class="active">Apply</button>
+    </div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  const slider = modal.querySelector('#radius-slider');
+  const valueDisplay = modal.querySelector('#radius-value');
+
+  function applyLiveRoundCorners(radius){
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = originalImg.width;
+    tempCanvas.height = originalImg.height;
+    const tempCtx = tempCanvas.getContext('2d');
+    
+    // Create rounded rectangle clipping path
+    const w = tempCanvas.width;
+    const h = tempCanvas.height;
+    const r = Math.min(radius, Math.min(w, h) / 2);
+    
+    tempCtx.beginPath();
+    tempCtx.moveTo(r, 0);
+    tempCtx.lineTo(w - r, 0);
+    tempCtx.arcTo(w, 0, w, r, r);
+    tempCtx.lineTo(w, h - r);
+    tempCtx.arcTo(w, h, w - r, h, r);
+    tempCtx.lineTo(r, h);
+    tempCtx.arcTo(0, h, 0, h - r, r);
+    tempCtx.lineTo(0, r);
+    tempCtx.arcTo(0, 0, r, 0, r);
+    tempCtx.closePath();
+    tempCtx.clip();
+    
+    // Draw original image with rounded corners
+    tempCtx.drawImage(originalImg, 0, 0);
+    
+    activeInsert.img = tempCanvas;
+    redraw();
+  }
+
+  // Apply initial preview
+  applyLiveRoundCorners(20);
+
+  slider.addEventListener('input', (e)=>{
+    const radius = parseInt(e.target.value);
+    valueDisplay.textContent = radius;
+    applyLiveRoundCorners(radius);
+  });
+
+  function close(restore){
+    if(restore){
+      activeInsert.img = originalImg;
+      redraw();
+    }
+    backdrop.remove();
+  }
+
+  backdrop.addEventListener('click', (e)=>{ if(e.target === backdrop) close(true); });
+  modal.querySelector('#radius-cancel').addEventListener('click', ()=>close(true));
+  modal.querySelector('#radius-apply').addEventListener('click', ()=>close(false));
+  modal.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){ e.preventDefault(); close(true); }
+    if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); close(false); }
+  });
+}
+
+function applyBlurToSelection(){
+  const hasSelection = !!activeInsert;
+  let originalImg = null;
+  let workingCanvas = null;
+
+  if(hasSelection){
+
+    const sel = activeInsert;
+
+
+    originalImg = document.createElement('canvas');
+    originalImg.width = sel.img.width;
+    originalImg.height = sel.img.height;
+    const origCtx = originalImg.getContext('2d');
+    origCtx.drawImage(sel.img, 0, 0);
+
+    workingCanvas = sel.img;
+  } else {
+
+    const layer = layers[activeLayer];
+
+
+    originalImg = document.createElement('canvas');
+    originalImg.width = layer.canvas.width;
+    originalImg.height = layer.canvas.height;
+    const origCtx = originalImg.getContext('2d');
+    origCtx.drawImage(layer.canvas, 0, 0);
+
+    workingCanvas = layer.canvas;
+  }
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Blur ${hasSelection ? 'Selection' : 'Layer'}</h3>
+    <div class="form-row">
+      <label>Blur Amount</label>
+      <input id="blur-slider" type="range" min="1" max="10" value="3" step="1">
+      <span id="blur-value">3</span>
+    </div>
+    <div class="muted">Adjust the slider to preview blur effect.</div>
+    <div class="modal-footer">
+      <button id="blur-cancel">Cancel</button>
+      <button id="blur-apply" class="active">Apply</button>
+    </div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  const slider = modal.querySelector('#blur-slider');
+  const valueDisplay = modal.querySelector('#blur-value');
+
+  function applyLiveBlur(radius){
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = originalImg.width;
+    tempCanvas.height = originalImg.height;
+    const tempCtx = tempCanvas.getContext('2d');
+    tempCtx.drawImage(originalImg, 0, 0);
+
+    const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+    const blurred = boxBlur(imageData, radius);
+    tempCtx.putImageData(blurred, 0, 0);
+
+    if(hasSelection){
+
+      activeInsert.img = tempCanvas;
+      redraw();
+    } else {
+
+      const layer = layers[activeLayer];
+      layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+      layer.ctx.drawImage(tempCanvas, 0, 0);
+      redraw();
+    }
+  }
+
+
+  applyLiveBlur(3);
+
+  slider.addEventListener('input', (e)=>{
+    const radius = parseInt(e.target.value);
+    valueDisplay.textContent = radius;
+    applyLiveBlur(radius);
+  });
+
+  function close(restore){
+    const restoreImg = () => {
+      if(hasSelection) activeInsert.img = originalImg;
+      else {
+        const layer = layers[activeLayer];
+        layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+        layer.ctx.drawImage(originalImg, 0, 0);
+      }
+      redraw();
+    };
+    if(restore) restoreImg();
+    else if(!hasSelection) saveState();
+    backdrop.remove();
+  }
+
+  backdrop.addEventListener('click', (e)=>{ if(e.target === backdrop) close(true); });
+  modal.querySelector('#blur-cancel').addEventListener('click', ()=>close(true));
+  modal.querySelector('#blur-apply').addEventListener('click', ()=>close(false));
+  modal.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){ e.preventDefault(); close(true); }
+    if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); close(false); }
+  });
+}
+
+function boxBlur(imageData, radius){
+  if(radius < 1) return imageData;
+
+  const w = imageData.width;
+  const h = imageData.height;
+  const output = new ImageData(w, h);
+  const src = imageData.data;
+  const dst = output.data;
+
+
+  const temp = new Uint8ClampedArray(src.length);
+  for(let y = 0; y < h; y++){
+    for(let x = 0; x < w; x++){
+      let r = 0, g = 0, b = 0, a = 0, count = 0;
+      for(let kx = -radius; kx <= radius; kx++){
+        const sx = x + kx;
+        if(sx >= 0 && sx < w){
+          const idx = (y * w + sx) * 4;
+          r += src[idx];
+          g += src[idx + 1];
+          b += src[idx + 2];
+          a += src[idx + 3];
+          count++;
+        }
+      }
+      const idx = (y * w + x) * 4;
+      temp[idx] = r / count;
+      temp[idx + 1] = g / count;
+      temp[idx + 2] = b / count;
+      temp[idx + 3] = a / count;
+    }
+  }
+
+
+  for(let y = 0; y < h; y++){
+    for(let x = 0; x < w; x++){
+      let r = 0, g = 0, b = 0, a = 0, count = 0;
+      for(let ky = -radius; ky <= radius; ky++){
+        const sy = y + ky;
+        if(sy >= 0 && sy < h){
+          const idx = (sy * w + x) * 4;
+          r += temp[idx];
+          g += temp[idx + 1];
+          b += temp[idx + 2];
+          a += temp[idx + 3];
+          count++;
+        }
+      }
+      const idx = (y * w + x) * 4;
+      dst[idx] = r / count;
+      dst[idx + 1] = g / count;
+      dst[idx + 2] = b / count;
+      dst[idx + 3] = a / count;
+    }
+  }
+
+  return output;
+}
+
+
+function medianFilter(imageData, radius){
+  if(radius < 1) return imageData;
+
+  const w = imageData.width;
+  const h = imageData.height;
+  const output = new ImageData(w, h);
+  const src = imageData.data;
+  const dst = output.data;
+
+  for(let y = 0; y < h; y++){
+    for(let x = 0; x < w; x++){
+      const rVals = [], gVals = [], bVals = [], aVals = [];
+
+      for(let ky = -radius; ky <= radius; ky++){
+        for(let kx = -radius; kx <= radius; kx++){
+          const sx = x + kx;
+          const sy = y + ky;
+          if(sx >= 0 && sx < w && sy >= 0 && sy < h){
+            const idx = (sy * w + sx) * 4;
+            rVals.push(src[idx]);
+            gVals.push(src[idx + 1]);
+            bVals.push(src[idx + 2]);
+            aVals.push(src[idx + 3]);
+          }
+        }
+      }
+
+
+      rVals.sort((a, b) => a - b);
+      gVals.sort((a, b) => a - b);
+      bVals.sort((a, b) => a - b);
+      aVals.sort((a, b) => a - b);
+
+      const mid = Math.floor(rVals.length / 2);
+      const idx = (y * w + x) * 4;
+      dst[idx] = rVals[mid];
+      dst[idx + 1] = gVals[mid];
+      dst[idx + 2] = bVals[mid];
+      dst[idx + 3] = aVals[mid];
+    }
+  }
+
+  return output;
+}
+
+
+function unsharpMask(imageData, amount){
+  const w = imageData.width;
+  const h = imageData.height;
+  const output = new ImageData(w, h);
+  const src = imageData.data;
+  const dst = output.data;
+
+
+  const blurred = boxBlur(imageData, 1);
+  const blurData = blurred.data;
+
+
+  const strength = amount / 5; // Normalize amount
+
+  for(let i = 0; i < src.length; i += 4){
+
+    const diffR = src[i] - blurData[i];
+    const diffG = src[i + 1] - blurData[i + 1];
+    const diffB = src[i + 2] - blurData[i + 2];
+
+
+    dst[i] = Math.max(0, Math.min(255, src[i] + diffR * strength));
+    dst[i + 1] = Math.max(0, Math.min(255, src[i + 1] + diffG * strength));
+    dst[i + 2] = Math.max(0, Math.min(255, src[i + 2] + diffB * strength));
+    dst[i + 3] = src[i + 3]; // Keep original alpha
+  }
+
+  return output;
+}
+
+
+function aiUpscale(){
+  openAiUpscaleDialog();
+}
+
+function compress(){
+
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = main.width;
+  tempCanvas.height = main.height;
+  const tempCtx = tempCanvas.getContext('2d');
+
+
+  for(let i = layers.length - 1; i >= 0; i--){
+    if(layers[i].visible){
+      tempCtx.drawImage(layers[i].canvas, 0, 0);
+    }
+  }
+
+
+  const originalImg = document.createElement('canvas');
+  originalImg.width = tempCanvas.width;
+  originalImg.height = tempCanvas.height;
+  const origCtx = originalImg.getContext('2d');
+  origCtx.drawImage(tempCanvas, 0, 0);
+
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Compress Image (JPEG)</h3>
+    <div class="form-row">
+      <label>Quality</label>
+      <input id="compress-slider" type="range" min="10" max="100" value="80" step="5">
+      <span id="compress-value">80%</span>
+    </div>
+    <div class="form-row">
+      <label>File Size</label>
+      <span id="compress-size">~0 KB</span>
+    </div>
+    <div class="muted">Lower quality = smaller file size. Preview updates as you adjust.</div>
+    <div class="modal-footer">
+      <button id="compress-cancel">Cancel</button>
+      <button id="compress-download" class="active">Download</button>
+    </div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  const slider = modal.querySelector('#compress-slider');
+  const valueDisplay = modal.querySelector('#compress-value');
+  const sizeDisplay = modal.querySelector('#compress-size');
+  let currentDataURL = '';
+
+  function updatePreview(quality){
+    valueDisplay.textContent = quality + '%';
+    currentDataURL = tempCanvas.toDataURL('image/jpeg', quality / 100);
+
+
+    const base64Length = currentDataURL.split(',')[1].length;
+    const sizeKB = Math.round((base64Length * 0.75) / 1024);
+    sizeDisplay.textContent = `~${sizeKB} KB`;
+  }
+
+  updatePreview(80);
+
+  slider.addEventListener('input', (e) => {
+    updatePreview(parseInt(e.target.value));
+  });
+
+  const removeBackdrop = () => document.body.removeChild(backdrop);
+  modal.querySelector('#compress-cancel').addEventListener('click', removeBackdrop);
+
+  modal.querySelector('#compress-download').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.download = 'compressed_image.jpg';
+    link.href = currentDataURL;
+    link.click();
+    removeBackdrop();
+  });
+}
+
+function noiseReduction(){
+  const hasSelection = !!activeInsert;
+  let originalImg = null;
+  let workingCanvas = null;
+
+  if(hasSelection){
+
+    const sel = activeInsert;
+    originalImg = document.createElement('canvas');
+    originalImg.width = sel.img.width;
+    originalImg.height = sel.img.height;
+    const origCtx = originalImg.getContext('2d');
+    origCtx.drawImage(sel.img, 0, 0);
+    workingCanvas = sel.img;
+  } else {
+
+    const layer = layers[activeLayer];
+    originalImg = document.createElement('canvas');
+    originalImg.width = layer.canvas.width;
+    originalImg.height = layer.canvas.height;
+    const origCtx = originalImg.getContext('2d');
+    origCtx.drawImage(layer.canvas, 0, 0);
+    workingCanvas = layer.canvas;
+  }
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Noise Reduction ${hasSelection ? 'Selection' : 'Layer'}</h3>
+    <div class="form-row">
+      <label>Strength</label>
+      <input id="noise-slider" type="range" min="1" max="5" value="2" step="1">
+      <span id="noise-value">2</span>
+    </div>
+    <div class="muted">Higher values remove more noise but may reduce detail.</div>
+    <div class="modal-footer">
+      <button id="noise-cancel">Cancel</button>
+      <button id="noise-apply" class="active">Apply</button>
+    </div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  const slider = modal.querySelector('#noise-slider');
+  const valueDisplay = modal.querySelector('#noise-value');
+
+  function applyLiveNoiseReduction(radius){
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = originalImg.width;
+    tempCanvas.height = originalImg.height;
+    const tempCtx = tempCanvas.getContext('2d');
+    tempCtx.drawImage(originalImg, 0, 0);
+
+    const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+    const filtered = medianFilter(imageData, radius);
+    tempCtx.putImageData(filtered, 0, 0);
+
+    if(hasSelection){
+      activeInsert.img = tempCanvas;
+    } else {
+      const layer = layers[activeLayer];
+      layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+      layer.ctx.drawImage(tempCanvas, 0, 0);
+    }
+    redraw();
+  }
+
+  applyLiveNoiseReduction(2);
+
+  slider.addEventListener('input', (e) => {
+    const val = parseInt(e.target.value);
+    valueDisplay.textContent = val;
+    applyLiveNoiseReduction(val);
+  });
+
+  const removeBackdrop = () => document.body.removeChild(backdrop);
+  const restoreOriginal = () => {
+    if(hasSelection) activeInsert.img = originalImg;
+    else {
+      const layer = layers[activeLayer];
+      layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+      layer.ctx.drawImage(originalImg, 0, 0);
+    }
+  };
+  modal.querySelector('#noise-cancel').addEventListener('click', () => { restoreOriginal(); redraw(); removeBackdrop(); });
+  modal.querySelector('#noise-apply').addEventListener('click', () => { saveState(); showNotification('Noise reduction applied successfully!'); removeBackdrop(); });
+}
+
+function sharpening(){
+  const hasSelection = !!activeInsert;
+  let originalImg = null;
+  let workingCanvas = null;
+
+  if(hasSelection){
+    const sel = activeInsert;
+    originalImg = document.createElement('canvas');
+    originalImg.width = sel.img.width;
+    originalImg.height = sel.img.height;
+    const origCtx = originalImg.getContext('2d');
+    origCtx.drawImage(sel.img, 0, 0);
+    workingCanvas = sel.img;
+  } else {
+    const layer = layers[activeLayer];
+    originalImg = document.createElement('canvas');
+    originalImg.width = layer.canvas.width;
+    originalImg.height = layer.canvas.height;
+    const origCtx = originalImg.getContext('2d');
+    origCtx.drawImage(layer.canvas, 0, 0);
+    workingCanvas = layer.canvas;
+  }
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <h3>Sharpen ${hasSelection ? 'Selection' : 'Layer'}</h3>
+    <div class="form-row">
+      <label>Amount</label>
+      <input id="sharpen-slider" type="range" min="1" max="10" value="3" step="1">
+      <span id="sharpen-value">3</span>
+    </div>
+    <div class="muted">Adjust the slider to enhance edge details.</div>
+    <div class="modal-footer">
+      <button id="sharpen-cancel">Cancel</button>
+      <button id="sharpen-apply" class="active">Apply</button>
+    </div>
+  `;
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  const slider = modal.querySelector('#sharpen-slider');
+  const valueDisplay = modal.querySelector('#sharpen-value');
+
+  function applyLiveSharpen(amount){
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = originalImg.width;
+    tempCanvas.height = originalImg.height;
+    const tempCtx = tempCanvas.getContext('2d');
+    tempCtx.drawImage(originalImg, 0, 0);
+
+    const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+    const sharpened = unsharpMask(imageData, amount);
+    tempCtx.putImageData(sharpened, 0, 0);
+
+    if(hasSelection){
+      activeInsert.img = tempCanvas;
+    } else {
+      const layer = layers[activeLayer];
+      layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+      layer.ctx.drawImage(tempCanvas, 0, 0);
+    }
+    redraw();
+  }
+
+  applyLiveSharpen(3);
+
+  slider.addEventListener('input', (e) => {
+    const val = parseInt(e.target.value);
+    valueDisplay.textContent = val;
+    applyLiveSharpen(val);
+  });
+
+  const removeBackdrop = () => document.body.removeChild(backdrop);
+  const restoreOriginal = () => {
+    if(hasSelection) activeInsert.img = originalImg;
+    else {
+      const layer = layers[activeLayer];
+      layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+      layer.ctx.drawImage(originalImg, 0, 0);
+    }
+  };
+  modal.querySelector('#sharpen-cancel').addEventListener('click', () => { restoreOriginal(); redraw(); removeBackdrop(); });
+  modal.querySelector('#sharpen-apply').addEventListener('click', () => { saveState(); showNotification('Sharpening applied successfully!'); removeBackdrop(); });
 }
 </script>
 </body>
